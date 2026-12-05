@@ -111,8 +111,9 @@ serde_bytes = "0.11.19"
 # Compact serialization of byte buffers (raw bytes and strings)
 # without UTF-8 conversion.
 
-ctor = "1.0.13"
+ctor = { version = "1.0.13", optional = true }
 # Execution of functions at process startup for automatic initialization.
+# Only needed by the `autoInit` feature (the `#[ctor]` entrypoint).
 
 fxhash = "0.2.1"
 # Fast `HashMap` without additional protection against hash attacks.
@@ -139,7 +140,7 @@ ipc-channel = {
 
 default = ["autoInit"]
 
-autoInit = []
+autoInit = ["dep:ctor"]
 # Eager zygote start via `#[ctor]`; disable in `cdylib` hosts (`python`, `node`, ...).
 
 docsrs = ["libffi/check_only"]
@@ -182,6 +183,12 @@ collapsible_if = "allow"
 too_long_first_doc_paragraph = "allow"
 len_without_is_empty = "allow"
 suspicious_else_formatting = "allow"
-nursery = { level = "warn", priority = -1 } # At the very bottom
+
+# This is a consequence of the module structure:
+# every pair consisting of `mod.rs` and a same-named sibling file
+# (`mod errnoPolicy;` inside `mod errnoPolicy`) triggers this lint.
+module_inception = "allow"
+
+nursery = { level = "warn", priority = -1 } # At the very bottom.
 
 # ======================================================================================================================

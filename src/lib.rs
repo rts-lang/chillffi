@@ -184,62 +184,7 @@ pub mod errnoPolicy;
 
 // =================================================================================================
 
-use std::env;
-use crate::platform::ipc::ZygoteFlag;
-use crate::zygote::initZygote;
-
-#[cfg(windows)]
-use crate::platform::ipc::windows::CloneFlag;
-#[cfg(windows)]
-use crate::zygote::runAsClone;
-
-// =================================================================================================
-
-/// Single entry point for zygote initialization in any binary (including tests).
-/// Checks whether the process is running as a zygote; if so — switches to daemon mode,
-/// otherwise — initializes the parent side.
-#[cfg(feature = "autoInit")]
-#[ctor::ctor(unsafe)]
-fn zygoteEntrypoint() -> ()
-{
-  let mut args: env::ArgsOs = env::args_os();
-  args.next();
-  if let Some(arg) = args.next()
-  {
-    if arg == ZygoteFlag
-    {
-      if let Some(serverName) = args.next()
-      {
-        let name: String = serverName
-          .into_string()
-          .unwrap_or_else(|s| s.to_string_lossy().into_owned());
-        runAsZygoteNamed(name);
-      } else
-      { // If there was no name - then we silently terminate execution;
-        // In fact, the name is always present, and such a thing cannot
-        // happen without manually interfering with the mechanisms of operation.
-        //
-        // Therefore, this is implemented as an additional step, and we do not
-        // report an error here because this is outside the scope of normal operation.
-        std::process::exit(1)
-      }
-    }
-
-    #[cfg(windows)]
-    if arg == CloneFlag
-    {
-      runAsClone();
-    }
-  }
-
-  // Do this once to start the main zygote
-  initZygote().expect("Failed to setup zygote");
-}
-
-// =================================================================================================
-
-/// Internal items re-exported for the [`ffi!`] macro.  
-/// Not part of the public API; do not use directly.
+/// Internal items re-exported for the [`ffi!`] macro.
 #[doc(hidden)]
 pub mod __ffiInternal 
 {
