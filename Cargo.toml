@@ -181,6 +181,7 @@ option_if_let_else = "allow"
 collapsible_if = "allow"
 too_long_first_doc_paragraph = "allow"
 len_without_is_empty = "allow"
+suspicious_else_formatting = "allow"
 nursery = { level = "warn", priority = -1 } # At the very bottom
 
 # ======================================================================================================================
