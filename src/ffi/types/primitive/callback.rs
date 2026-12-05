@@ -5,8 +5,7 @@
 ///
 /// The `u64` is the registry ID — passed to C, it acts as a function pointer.
 ///
-/// Derives mirror [`Pointer`](super::Pointer): the handle is a plain ID — hosts that keep
-/// callbacks as objects (`rts`, `chillffi-py`) clone it into every call.
+/// Hosts that store callbacks as objects clone it on each call.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Callback(pub(crate) u64);
 

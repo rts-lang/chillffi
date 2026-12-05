@@ -210,10 +210,18 @@ fn zygoteEntrypoint() -> ()
     {
       if let Some(serverName) = args.next()
       {
-        let name = serverName
+        let name: String = serverName
           .into_string()
           .unwrap_or_else(|s| s.to_string_lossy().into_owned());
         runAsZygoteNamed(name);
+      } else
+      { // If there was no name - then we silently terminate execution;
+        // In fact, the name is always present, and such a thing cannot
+        // happen without manually interfering with the mechanisms of operation.
+        //
+        // Therefore, this is implemented as an additional step, and we do not
+        // report an error here because this is outside the scope of normal operation.
+        std::process::exit(1)
       }
     }
 

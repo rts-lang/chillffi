@@ -171,7 +171,7 @@ impl TransportTrait for Transport
         let currentExe: PathBuf = env::current_exe()?;
         // todo Might fail if the path to the executable file
         //  is too long or there are no permissions?
-        let mut c = Command::new(currentExe);
+        let mut c: Command = Command::new(currentExe);
         c.arg(ZygoteFlag);
         c
       }
