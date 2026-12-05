@@ -92,7 +92,21 @@ static InitLock: Mutex<()> = Mutex::new(());
 fn ensureZygote() -> io::Result<()>
 {
   let _guard = InitLock.lock();
-  if ZygoteState.get().is_some() { return Ok(()); }
+  if ZygoteState.get().is_some() {
+    return Ok(());
+  }
+
+  // Without `autoInit` nobody handles `ZygoteFlag` in the re-executed binary:
+  // it would simply run the host again, which would start another zygote, and so on.
+  // So the host must say how to start the zygote.
+  #[cfg(not(feature = "autoInit"))]
+  if ZygoteLaunch.get().is_none()
+  {
+    return Err(io::Error::other(
+      "zygote launch command is not set: call `setZygoteCommand` when `autoInit` is disabled"
+    ));
+  }
+
   initZygote()
 }
 
