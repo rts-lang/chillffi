@@ -112,8 +112,10 @@ struct BootstrapToRuntime
   replyRx: IpcReceiver<ZygoteReply>
 }
 
-/// First message from a freshly cloned process → Runtime: "I am up, my
-/// setup server is called `setupName`".
+/// First message from a freshly cloned process → Runtime:
+/// ```text
+/// I am up, my setup server is called `setupName`.
+/// ```
 #[derive(Serialize, Deserialize)]
 struct CloneHello
 {
@@ -198,7 +200,7 @@ impl TransportTrait for Transport
   type ZygoteHandle = ZygoteHandle;
 
   /// Short backend tag for diagnostics. Dispatched through the trait, so
-  /// Clippy sees it as "never used" — silenced here.
+  /// `clippy` sees it as `never used` — silenced here.
   #[allow(dead_code)]
   fn name() -> &'static str
   {
@@ -241,7 +243,7 @@ impl TransportTrait for Transport
   /// channel ends (see the module docs).
   fn sendSpawnClone(handle: &Self::ZygoteHandle) -> io::Result<Self::Bootstrap>
   {
-    // The long-lived channels: created here, named by the Runtime's RNG.
+    // The long-lived channels: created here, named by the Runtime's `RNG`.
     let (requestTx, requestRx): (
       IpcSender<FFIRequest>,
       IpcReceiver<FFIRequest>
@@ -331,7 +333,7 @@ impl TransportTrait for Transport
   }
 
   /// In a freshly cloned process: prepares the data endpoint. Dispatched
-  /// through the trait, so Clippy sees it as "never used" — silenced here.
+  /// through the trait, so `clippy` sees it as `never used` — silenced here.
   #[allow(dead_code)]
   fn cloneEnter(flag: Option<String>) -> io::Result<(Self::CloneSide, Self::Bootstrap)>
   {
@@ -386,8 +388,8 @@ impl RuntimeSideTrait for RuntimeSide
 
 impl CloneSideTrait for CloneSide
 {
-  /// Dispatched through the trait, so Clippy sees it as "never used" —
-  /// silenced here.
+  /// Dispatched through the trait, so `clippy` sees it as
+  /// `never used` — silenced here.
   #[allow(dead_code)]
   fn run(self, cache: &mut FxHashMap<String, Library>) -> !
   {

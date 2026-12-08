@@ -141,7 +141,7 @@ impl TransportTrait for Transport
   type ZygoteHandle = ZygoteHandle;
 
   /// Short backend tag for diagnostics. Dispatched through the trait, so
-  /// Clippy sees it as "never used" — silenced here.
+  /// `clippy` sees it as `never used` — silenced here.
   #[allow(dead_code)]
   fn name() -> &'static str
   {
@@ -353,7 +353,7 @@ fn zygoteLoop(serverName: String) -> !
   {
     let cmd: ZygoteCommand = match commandRx.recv() {
       Ok(c) => c,
-      Err(_) => std::process::exit(0) // Runtime / control channel died
+      Err(_) => std::process::exit(0) // Runtime / control channel died.
     };
 
     match cmd

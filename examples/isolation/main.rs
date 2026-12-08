@@ -17,7 +17,7 @@ fn main() -> ()
 
 // =================================================================================================
 
-/// SIGSEGV inside the clone → `Err`, main process stays up.
+/// `SIGSEGV` inside the clone → `Err`, main process stays up.
 fn segfaultIsContained() -> ()
 {
   let result: Result<(), FFIError> = ffi!(|scope| {

@@ -5,7 +5,7 @@ use crate::ffi::scope::Scope;
 use crate::platform::{platformExt, LibcPath, LibmPath, OpenSymbolName, SprintfLibPath, SprintfSymbolName};
 // ===============================================================================================
 
-/// Checks that `.errno()` makes a failed call's errno observable via
+/// Checks that `.errno()` makes a failed call's `errno` observable via
 /// `Scope::lastErrno()` — `open()` on a path that can't exist sets `ENOENT`.
 #[test]
 fn errnoCapturedWhenRequested() -> ()
@@ -25,9 +25,9 @@ fn errnoCapturedWhenRequested() -> ()
   assert_eq!(errno, Some(libc::ENOENT));
 }
 
-/// Checks that without `.errno()` (and no scope/global override), errno is
+/// Checks that without `.errno()` (and no scope/global override), `errno` is
 /// not captured — `Scope::lastErrno()` stays `None` even after a call that
-/// itself set errno.
+/// itself set `errno`.
 #[test]
 fn errnoNoneWhenNotRequested() -> ()
 {

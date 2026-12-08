@@ -21,8 +21,8 @@ pub struct HeavyStack
   /// Local path resolver for the current scope.
   pathResolver: Option<PathResolver>,
   
-  /// Scope-level override for errno capture — see [`Scope::setReadErrno`].
-  /// `None` means "no scope override, fall through to the global default".
+  /// Scope-level override for `errno` capture — see [`Scope::setReadErrno`].
+  /// `None` means `no scope override, fall through to the global default`.
   readErrno: Option<bool>
 }
 
@@ -71,9 +71,9 @@ thread_local!{
   static ScopeStack: RefCell<Vec<*const ScopeGuard>> = const { RefCell::new(Vec::new()) };
 }
 
-/// Reads the innermost active scope's errno-capture override, if any was set
+/// Reads the innermost active scope's `errno`-capture override, if any was set
 /// via [`Scope::setReadErrno`]. `None` if there's no active scope, or none
-/// was set — same "peek the thread-local stack" shape as `resolveGlobal`,
+/// was set — same `peek the thread-local stack` shape as `resolveGlobal`,
 /// just scoped instead of global, and without needing a live `Scope<'g>` handle
 /// (used by [`crate::ffi::library::resolveReadErrno`] from `CallBuilder`, which
 /// only has a `Library<'g>`, not the `Scope<'g>` that created it).
@@ -129,7 +129,7 @@ impl<'g> Scope<'g>
 
   /// Overrides `errno` capture for every call made through this scope.
   ///
-  /// When enabled, the errno left by the call is read inside the clone right
+  /// When enabled, the `errno` left by the call is read inside the clone right
   /// after it returns, and becomes available via [`Scope::lastErrno`] (plus
   /// [`Scope::lastOsError`] on Windows). Calls that did not ask for capture —
   /// and non-call operations — leave it as `None`.
@@ -340,7 +340,7 @@ impl<'g> Scope<'g>
     self.callPointer::<()>(pointer, args)
   }
 
-  /// Same as `callPointer`, but forces errno capture for this specific call —
+  /// Same as `callPointer`, but forces `errno` capture for this specific call —
   /// no builder to chain `.errno()` onto, since `callPointer` skips `CallBuilder`
   /// entirely. Read it back via [`Scope::lastErrno`].
   #[inline]
@@ -376,7 +376,7 @@ impl<'g> Scope<'g>
     T::fromFfiValue(Arg(raw))
   }
 
-  /// Returns the errno captured by the most recent call on this thread, if
+  /// Returns the `errno` captured by the most recent call on this thread, if
   /// that call's effective policy asked for it (see `setReadErrno`,
   /// `CallBuilder::errno`, [`crate::errnoPolicy::setGlobalReadErrno`]) —
   /// `None` otherwise, including right after any non-call operation.

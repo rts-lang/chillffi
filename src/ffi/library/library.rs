@@ -52,10 +52,11 @@ fn unregisterLibrary(id: usize) -> ()
 // =================================================================================================
 
 thread_local!{
-  /// errno captured by the most recently completed request, if the request
+  /// `errno` captured by the most recently completed request, if the request
   /// asked for it (see [`FFIRequest::Call`]/[`FFIRequest::CallPointer`]).
+  /// 
   /// Overwritten by every `sendRawRequest` call, including non-Call ones —
-  /// so it always reflects "immediately after the last thing that ran",
+  /// so it always reflects `immediately after the last thing that ran`,
   /// which is what a caller checking it right after a suspicious result wants.
   static LastErrno: std::cell::Cell<Option<i32>> = const {
     std::cell::Cell::new(None) 
@@ -67,7 +68,7 @@ thread_local!{
   };
 }
 
-/// Reads the errno left behind by the most recent request on this thread.
+/// Reads the `errno` left behind by the most recent request on this thread.
 /// See [`crate::ffi::scope::Scope::lastErrno`] — the public entry point.
 pub(in crate::ffi) fn lastErrno() -> Option<i32>
 {
@@ -80,7 +81,7 @@ pub(in crate::ffi) fn lastOsError() -> Option<u32>
   LastOsError.get()
 }
 
-/// Resolves the effective errno-capture flag for a call: an explicit
+/// Resolves the effective `errno`-capture flag for a call: an explicit
 /// per-call override wins, then the enclosing scope's override (see
 /// [`Scope::setReadErrno`](crate::ffi::scope::Scope::setReadErrno)), then the
 /// global default (see [`crate::errnoPolicy::setGlobalReadErrno`]) — same
@@ -217,7 +218,7 @@ pub struct CallBuilder<'a, 'g>
   /// Arguments collected for the call, in order.
   args: Vec<Value>,
 
-  /// Per-call override of errno capture. `None` falls through to the
+  /// Per-call override of `errno` capture. `None` falls through to the
   /// enclosing scope's setting, then the global default — see [`resolveReadErrno`].
   readErrno: Option<bool>
 }
@@ -245,7 +246,7 @@ impl<'a, 'g> CallBuilder<'a, 'g>
     self
   }
 
-  /// Forces errno capture for this call specifically, regardless of the
+  /// Forces `errno` capture for this call specifically, regardless of the
   /// scope's or global default. Read it back afterward via
   /// [`Scope::lastErrno`](crate::ffi::scope::Scope::lastErrno).
   #[inline]
@@ -255,7 +256,7 @@ impl<'a, 'g> CallBuilder<'a, 'g>
     self
   }
 
-  /// Forces errno capture *off* for this call, overriding a scope/global
+  /// Forces `errno` capture `off` for this call, overriding a scope/global
   /// default that would otherwise have enabled it.
   #[inline]
   pub const fn noErrno(mut self) -> Self
@@ -372,7 +373,7 @@ impl<'a, 'g> VariadicCallBuilder<'a, 'g>
     self
   }
 
-  /// Forces errno capture for this call specifically, regardless of the
+  /// Forces `errno` capture for this call specifically, regardless of the
   /// scope's or global default. Read it back afterward via
   /// [`Scope::lastErrno`](crate::ffi::scope::Scope::lastErrno).
   #[inline]
@@ -382,7 +383,7 @@ impl<'a, 'g> VariadicCallBuilder<'a, 'g>
     self
   }
 
-  /// Forces errno capture *off* for this call, overriding a scope/global
+  /// Forces `errno` capture `off` for this call, overriding a scope/global
   /// default that would otherwise have enabled it.
   #[inline]
   pub const fn noErrno(mut self) -> Self

@@ -25,10 +25,10 @@ use chillffi::ffi::types::primitive::Pointer;
 ///    No pointer escapes; Rust never calls `Scope::free` or `free`. See `owned.c`.
 ///
 /// C's allocator is not wrapped in RAII on purpose: only C knows the true
-/// allocation shape. chillffi refuses to pretend it owns what it did not create.
+/// allocation shape. `chillffi` refuses to pretend it owns what it did not create.
 ///
 /// When C *does* return an opaque multi-buffer object that only its destroy API
-/// can release, that is still "C owns cleanup" — see `examples/dynamicStruct`
+/// can release, that is still `C owns cleanup` — see `examples/dynamicStruct`
 /// (`process` / `freeData`). The difference from case 4 here is that a destroy
 /// call is still required from Rust; the free itself stays on the C side.
 fn main() -> ()
@@ -66,7 +66,7 @@ fn rustOwnedInput() -> ()
 
 // =================================================================================================
 
-/// 2. chillffi allocation (`AllocatedMemory`).
+/// 2. `chillffi` allocation (`AllocatedMemory`).
 ///
 /// `scope.alloc` asks the clone to `malloc` on *its* heap and wraps the address
 /// in `AllocatedMemory<'g>`. The lifetime `'g` is the `ffi!` block: the value
@@ -139,7 +139,7 @@ fn chillffiAllocation() -> ()
 ///
 /// Read/write go through `Scope::readMemory` / `Scope::writeMemory`.
 /// Release goes through `Scope::free` — valid when the pointer came from the
-/// same underlying allocator chillffi uses (`malloc` / CRT on the supported
+/// same underlying allocator `chillffi` uses (`malloc` / CRT on the supported
 /// platforms). Equivalent fallback: `libc.call("free").arg(ptr).void()?`.
 ///
 /// If the library has its own heap or a paired destroy API, do not use this —
@@ -156,7 +156,7 @@ fn cAllocationWeFree() -> ()
     }
 
     // Borrow the bytes without taking ownership of the allocation.
-    let bytes: Vec<u8> = Scope::readMemory(ptr, 10)?; // "owned by C" is 10 bytes + NUL
+    let bytes: Vec<u8> = Scope::readMemory(ptr, 10)?; // `owned by C` is 10 bytes + NUL
     assert_eq!(&bytes[..10], b"owned by C");
 
     // Optional mutation through the same channel.
@@ -184,7 +184,7 @@ fn cAllocationWeFree() -> ()
 ///
 /// C allocates, uses, and frees *inside* the call. No pointer is returned to
 /// Rust, so there is nothing to `Scope::free` or `free`. This is the cleanest
-/// form of "C manages its own memory": ownership never crosses the FFI boundary.
+/// form of `C manages its own memory`: ownership never crosses the FFI boundary.
 ///
 /// ```c
 /// int processOwned(void);       // malloc → work → free → return sum

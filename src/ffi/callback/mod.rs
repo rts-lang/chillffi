@@ -76,7 +76,7 @@ pub fn decode(bytes: &[u8]) -> Result<ErasedCallable, CallError>
 /// through this sealed trait instead makes the macro require the bound
 /// explicitly: `IsScope` can only be implemented inside this crate (via the
 /// private `Sealed` supertrait), and only `Scope<'g>` does — so anything
-/// else fails to compile right here, not silently "worked" by accident.
+/// else fails to compile right here, not silently `worked` by accident.
 pub mod sealed
 {
   mod private { pub trait Sealed { } }

@@ -87,15 +87,17 @@ thread_local!{
   };
 }
 
-/// Takes (and clears) the errno captured by the most recent call, if any.
+/// Takes (and clears) the `errno` captured by the most recent call, if any.
+/// 
 /// Called once per request by `zygote::handleRequest` to build the response —
-/// `None` means either the call didn't ask for errno, or this request wasn't a call at all.
+/// `None` means either the call didn't ask for `errno`, or this request wasn't a call at all.
 pub fn takeLastErrno() -> Option<i32>
 {
   LastErrno.take()
 }
 
 /// Takes (and clears) the OS error code captured by the most recent call.
+/// 
 /// `None` on every platform but Windows.
 pub fn takeLastOsError() -> Option<u32>
 {
@@ -970,7 +972,7 @@ fn executeCallPointer(
 
 /// Shared by `executeCall` (address resolved via `dlsym`) and
 /// `executeCallPointer` (a raw address handed to us directly) — everything
-/// past "we have a code address" is identical either way.
+/// past `we have a code address` is identical either way.
 fn invokeAtPointer(
   pointer: usize,
   args: Vec<Value>,

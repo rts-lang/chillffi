@@ -91,7 +91,7 @@ pub struct SectionImageInformation
   /// PE image characteristics flags.
   pub ImageCharacteristics: u16,
 
-  /// DLL characteristics flags.
+  /// `DLL` characteristics flags.
   pub DllCharacteristics: u16,
 
   /// Machine architecture (`IMAGE_FILE_MACHINE_*`).
@@ -309,7 +309,7 @@ unsafe extern "system"
 
 unsafe extern "C"
 {
-  /// Returns a pointer to the thread-local errno.
+  /// Returns a pointer to the `thread-local` `errno`.
   fn _errno() -> *mut i32;
 }
 
@@ -994,7 +994,7 @@ pub fn moduleBase() -> usize
   module as usize
 }
 
-/// Reads the current thread's errno value.
+/// Reads the current thread's `errno` value.
 pub fn readErrno() -> i32
 {
   unsafe{ *_errno() }

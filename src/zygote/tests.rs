@@ -3,7 +3,7 @@ use crate::ffi::errors::FFIError;
 use crate::platform::{platformExt, LibmPath};
 // ===============================================================================================
 
-/// The headline guarantee of this crate: a real SIGSEGV inside an
+/// The headline guarantee of this crate: a real `SIGSEGV` inside an
 /// isolated clone must surface as `Err`, never take down the process
 /// running this test. Uses `examples/isolation/crash.c`, built by
 /// `build.rs` for every `cargo build`/`cargo test`, not just `cargo run
@@ -97,11 +97,10 @@ fn sequentialCloneStress() -> ()
 }
 
 /// Concurrent `ffi!` from several threads is the scenario that
-/// exposed the original Darwin IPC bug (dead FD / "Bogus destination
-/// port" under parallel `SpawnClone`). Channels are created after
-/// `fork` and handed over via `IpcOneShotServer`; this test keeps
-/// pressure on that path so a regression cannot hide behind
-/// sequential-only runs.
+/// exposed the original Darwin IPC bug (dead FD / `Bogus destination port`
+/// under parallel `SpawnClone`). Channels are created after `fork` and
+/// handed over via `IpcOneShotServer`; this test keeps pressure on that
+/// path so a regression cannot hide behind sequential-only runs.
 #[test]
 fn concurrentCloneStress() -> ()
 {

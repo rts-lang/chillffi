@@ -18,7 +18,7 @@ pub use windows::*;
 
 // =================================================================================================
 
-/// Linux → ".so", macOS → ".dylib", Windows → ".dll"
+/// Linux → `.so`, macOS → `.dylib`, Windows → `.dll`
 ///
 /// todo By the way, in theory it could have been a public helper,
 ///  because something like this can be convenient in multi-platform code.
@@ -149,9 +149,9 @@ mod macos
 mod windows
 {
   // `ucrtbase.dll` is the `CRT` the `MSVC` Rust toolchain itself links against,
-  // so errno observed through chillffi and errno set by these functions
+  // so `errno` observed through `chillffi` and `errno` set by these functions
   // are the same instance. No separate math library: `libm`'s contents
-  // (`sqrt`, `pow`, ...) are exported from the same DLL.
+  // (`sqrt`, `pow`, ...) are exported from the same `DLL`.
   #[allow(dead_code)]
   pub const LibcPath: &str = "ucrtbase.dll";
   #[allow(dead_code)]

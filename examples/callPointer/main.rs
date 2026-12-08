@@ -30,7 +30,7 @@ fn callvPointerOnSignalReturnedHandler() -> ()
     // returns pointers, delivery is irrelevant here.
     libc.call("signal").arg::<i32>(SignalNumber).arg(handler).void()?;
 
-    // Restore SIG_DFL and capture what signal() reports as "previous" —
+    // Restore SIG_DFL and capture what signal() reports as `previous` —
     // has to be the exact address just installed above.
     let old: Pointer = libc.call("signal").arg::<i32>(SignalNumber).arg(Pointer(0)).result()?;
 
