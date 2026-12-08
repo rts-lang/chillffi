@@ -232,11 +232,11 @@ macro_rules! ffi
       let zygote: $crate::__ffiInternal::ClonedZygote = 
         $crate::__ffiInternal::ClonedZygote::getMeClone()?;
  
-      // Registering the clone-zygote in the current thread's ZygoteStack
+      // Registering the clone-zygote in the current thread's `ZygoteStack`
       let _guard: $crate::__ffiInternal::ZygoteGuard = 
         $crate::__ffiInternal::ZygoteGuard::enter(zygote);
  
-      // `ScopeGuard` lives strictly within the boundaries of this block; $scopeName borrows it.
+      // `ScopeGuard` lives strictly within the boundaries of this block; `$scopeName` borrows it.
       let _scopeGuard: $crate::__ffiInternal::ScopeGuard = $crate::__ffiInternal::ScopeGuard::new();
       let $scopeName = _scopeGuard.scope();
  

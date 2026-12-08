@@ -56,7 +56,7 @@ thread_local!{
   /// asked for it (see [`FFIRequest::Call`]/[`FFIRequest::CallPointer`]).
   /// 
   /// Overwritten by every `sendRawRequest` call, including non-Call ones —
-  /// so it always reflects `immediately after the last thing that ran`,
+  /// so it always reflects immediately after the last thing that ran,
   /// which is what a caller checking it right after a suspicious result wants.
   static LastErrno: std::cell::Cell<Option<i32>> = const {
     std::cell::Cell::new(None) 
@@ -101,7 +101,7 @@ pub(in crate::ffi) fn resolveReadErrno(perCall: Option<bool>) -> bool
 pub(in crate::ffi) fn sendRawRequest(request: FFIRequest) -> Result<Value, FFIError>
 {
   // Retrieve the most recently pushed active zygote 
-  // from the thread-local stack to execute the raw FFI request.
+  // from the `thread-local` stack to execute the raw FFI request.
   ZygoteStack.with(|stack| {
     let mut mutStack: RefMut<Vec<ClonedZygote>> = stack.borrow_mut();
     let zygote: &mut ClonedZygote = mutStack.last_mut().ok_or(FFIError::NoActiveZygoteScope)?;
@@ -476,7 +476,7 @@ impl<'g> Library<'g>
 
   /// Unloads the library and removes it from the registry;
   ///
-  /// Here self instead of &self is used so that after removal it is not possible
+  /// Here `self` instead of `&self` is used so that after removal it is not possible
   /// to use the library further. The compiler sees this.
   pub fn unload(self) -> Result<(), FFIError>
   {

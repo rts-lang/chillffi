@@ -22,7 +22,7 @@ pub struct HeavyStack
   pathResolver: Option<PathResolver>,
   
   /// Scope-level override for `errno` capture — see [`Scope::setReadErrno`].
-  /// `None` means `no scope override, fall through to the global default`.
+  /// `None` means no scope override, fall through to the global default.
   readErrno: Option<bool>
 }
 
@@ -73,7 +73,7 @@ thread_local!{
 
 /// Reads the innermost active scope's `errno`-capture override, if any was set
 /// via [`Scope::setReadErrno`]. `None` if there's no active scope, or none
-/// was set — same `peek the thread-local stack` shape as `resolveGlobal`,
+/// was set — same peek the `thread-local` stack shape as `resolveGlobal`,
 /// just scoped instead of global, and without needing a live `Scope<'g>` handle
 /// (used by [`crate::ffi::library::resolveReadErrno`] from `CallBuilder`, which
 /// only has a `Library<'g>`, not the `Scope<'g>` that created it).
@@ -455,7 +455,7 @@ impl<'g> Drop for Scope<'g>
 /// interpreter, or code generated from another language.
 pub struct FFIScope
 {
-  /// RAII handle that keeps the cloned zygote on the thread-local stack
+  /// RAII handle that keeps the cloned zygote on the `thread-local` stack
   /// for as long as we are alive.
   _zygote: ZygoteGuard,
   

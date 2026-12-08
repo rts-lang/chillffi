@@ -8,7 +8,7 @@ use chillffi::ffi;
 use chillffi::ffi::types::primitive::{Callback, Pointer};
 // =================================================================================================
 
-/// `callPointer` / `callvPointer!` — call a known address, no dlopen involved.
+/// `callPointer` / `callvPointer!` — call a known address, no `dlopen` involved.
 fn main() -> ()
 {
   callvPointerOnSignalReturnedHandler();

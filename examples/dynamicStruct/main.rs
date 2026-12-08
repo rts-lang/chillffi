@@ -37,14 +37,14 @@ fn readDynamicStruct() -> ()
 
     #[cfg(unix)]
     let parsed: (i64, i64) = {
-      // struct timespec { time_t tv_sec; long tv_nsec; }
+      // `struct timespec { time_t tv_sec; long tv_nsec; }`
       let fields: DynamicList = Scope::readDynamicStruct(mem.address(), &[Type::I64, Type::I64])?;
       (fields.get(0)?, fields.get(1)?)
     };
 
     #[cfg(windows)]
     let parsed: (i64, i64) = {
-      // FILETIME { u64 ticks }
+      // `FILETIME { u64 ticks }`
       let fields: DynamicList = Scope::readDynamicStruct(mem.address(), &[Type::U64])?;
       let ticks: u64 = fields.get(0)?;
       let sinceEpoch: u64 = ticks.saturating_sub(FileTimeUnixEpoch);

@@ -262,7 +262,7 @@ fn variadicWithoutFixedArgsFails() -> ()
 
 // ===============================================================================================
 
-/// Checks repeated calls inside a single [`ffi!`] - uses cached dlopen.
+/// Checks repeated calls inside a single [`ffi!`] - uses cached `dlopen`.
 #[test]
 fn multipleCallsInSingleLibrary() -> ()
 {

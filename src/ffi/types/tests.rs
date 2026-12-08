@@ -230,7 +230,7 @@ fn string() -> ()
   assert_eq!(result, 11);
 }
 
-/// Checks passing `RawString` as a single raw byte pointer (atoi).
+/// Checks passing `RawString` as a single raw byte pointer (`atoi`).
 #[test]
 fn rawString() -> ()
 {
@@ -304,8 +304,8 @@ fn byValueLargeStruct() -> ()
     scope.addSearchPath("examples/byValueStruct");
     let lib: Library = scope.load(platformExt!("libbyvalue"))?;
 
-    // struct Big { f64 a; f64 b; f64 c; i32 tag; } — padding after tag is
-    // computed by structLayout, not by the caller.
+    // `struct Big { f64 a; f64 b; f64 c; i32 tag; }` — padding after `tag` is
+    // computed by `structLayout`, not by the caller.
     let big: StructValue = StructValue::new([
       Arg::from(1.5f64),
       Arg::from(2.5f64),

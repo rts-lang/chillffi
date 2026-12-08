@@ -870,7 +870,7 @@ pub fn resolveCsrPortHandle() -> ()
 
 /// Child-side: zero the stale `CSR` data block, then re-run
 /// `CsrClientConnectToServer` for `BASESRV` (`ServerId=1`) and `USERSRV`
-/// (ServerId=3) against `\Sessions\{sid}\Windows`, and finally
+/// (`ServerId=3`) against `\Sessions\{sid}\Windows`, and finally
 /// `RtlRegisterThreadWithCsrss`.
 ///
 /// Returns `true` only if every step succeeded. The caller should still

@@ -48,7 +48,7 @@ struct CallbackEntry
 
 /// Safety: the captured closure state is already provably `Send`
 /// (`Callable: Send`, `StateFnAdapter<State: Send, ...>`). The remaining
-/// state — `Closure`'s raw pointer into a fixed JIT-compiled mmap region,
+/// state — `Closure`'s raw pointer into a fixed JIT-compiled `mmap` region,
 /// plus `codePointer` — has no thread affinity and no non-atomic shared
 /// state; all access goes through `registry()`'s `Mutex`, which is what
 /// actually makes cross-thread hand-off sound, not single-threading.
@@ -70,7 +70,7 @@ thread_local!{
 
   /// Set by `invokeFFI` immediately after `cif.call()`, only when the request's
   /// `readErrno` asked for it — `None` otherwise, including for requests that
-  /// never reach `invokeFFI` at all (Alloc, Free, ReadMemory, ...).
+  /// never reach `invokeFFI` at all (`Alloc`, `Free`, `ReadMemory`, ...).
   ///
   /// `errno` lives inside this clone's memory and nothing else touches it
   /// between the C call and the read, same reasoning as `CallbackPanicked`.
@@ -131,7 +131,7 @@ extern "C" fn trampoline(
 
   // Invoke the Rust closure while catching panics to prevent unwinding across the C boundary.
   //
-  // On panic, we signal the thread-local flag and return a dummy `None` value 
+  // On panic, we signal the `thread-local` flag and return a dummy `None` value
   // so C code can gracefully resume (and eventually return control to our safe wrapper).
   let result: Value =
     std::panic::catch_unwind(
@@ -632,7 +632,7 @@ fn readArg(ptr: *const c_void, t: &Type) -> Value
     Type::Bool => Value::Bool(unsafe{ *(ptr as *const u8) != 0 }),
     Type::Pointer => Value::Pointer(unsafe{ *(ptr as *const usize) }),
     Type::Struct(fields) =>
-      // Struct-typed callback arguments (e.g. a qsort-style comparator taking
+      // Struct-typed `callback` arguments (e.g. a `qsort`-style comparator taking
       // a struct by value): `ptr` points to the struct's own bytes, exactly
       // what `readStructAt` expects. No error channel exists at this C-ABI
       // boundary, so a malformed field list degrades to `Value::None` rather
@@ -675,7 +675,7 @@ fn readStructAt(base: usize, fields: &[Type]) -> Result<Value, FFIError>
     {
       Type::Struct(nested) =>
         // Recurse directly so a layout error in a nested struct field propagates 
-        // as `Err`, instead of readArg's `Value::None` fallback.
+        // as `Err`, instead of `readArg`'s `Value::None` fallback.
         readStructAt(base + offset, nested)?,
       _ => readArg((base + offset) as *const c_void, field)
     });
@@ -970,9 +970,9 @@ fn executeCallPointer(
   invokeAtPointer(pointer, args, ffiResultType, readErrno, None)
 }
 
-/// Shared by `executeCall` (address resolved via `dlsym`) and
-/// `executeCallPointer` (a raw address handed to us directly) — everything
-/// past `we have a code address` is identical either way.
+/// Shared by `executeCall` (address resolved via `dlsym`) and `executeCallPointer`
+/// (a raw address handed to us directly) — everything past we have a code address
+/// is identical either way.
 fn invokeAtPointer(
   pointer: usize,
   args: Vec<Value>,
@@ -999,7 +999,7 @@ fn invokeAtPointer(
 
   // Regular call: `ffi_prep_cif`. Variadic call: `ffi_prep_cif_var` — the same
   // interface, additionally told how many of the leading C arguments are
-  // the fixed ones, so `libffi` can set up the va_arg machinery for the rest.
+  // the fixed ones, so `libffi` can set up the `va_arg` machinery for the rest.
   //
   // Note: `libffi-rs` signature is `try_new_variadic(args, fixed_args, result)`
   // (args iterator first, then fixed count).

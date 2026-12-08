@@ -31,7 +31,7 @@ use chillffi::ffi::types::primitive::Pointer;
 /// allocation shape. `chillffi` refuses to pretend it owns what it did not create.
 ///
 /// When C does return an opaque multi-buffer object that only its destroy API
-/// can release, that is still `C owns cleanup` — see `examples/dynamicStruct`
+/// can release, that is still C owns cleanup — see `examples/dynamicStruct`
 /// (`process` / `freeData`). The difference from case 4 here is that a destroy
 /// call is still required from Rust; the free itself stays on the C side.
 fn main() -> ()
@@ -122,7 +122,7 @@ fn chillffiAllocation() -> ()
     libc.call(CloseSymbolName).arg(readFd).void()?;
     libc.call(CloseSymbolName).arg(writeFd).void()?;
 
-    // `fdsMem` and bufMem `Drop` here → Free is sent to the clone. No manual free.
+    // `fdsMem` and `bufMem` `Drop` here → `Free` is sent to the clone. No manual free.
     // Although manual free could be done if necessary.
     Ok(readBytes)
   }).expect("chillffi allocation failed");
@@ -152,7 +152,7 @@ fn cAllocationWeFree() -> ()
   let copy: Vec<u8> = ffi!(|scope| {
     let libc: Library = scope.load(LibcPath)?;
 
-    // char *strdup(const char *s) — C allocates, we only receive the address.
+    // `char *strdup(const char *s)` — C allocates, we only receive the address.
     let ptr: Pointer = libc.call(StrdupSymbolName).arg(c"owned by C").result()?;
     if usize::from(ptr) == 0 {
       return Err(FFIError::Other("strdup returned null".into()));
@@ -188,7 +188,7 @@ fn cAllocationWeFree() -> ()
 ///
 /// C allocates, uses, and frees inside the call. No pointer is returned to
 /// Rust, so there is nothing to `Scope::free` or `free`. This is the cleanest
-/// form of `C manages its own memory`: ownership never crosses the FFI boundary.
+/// form of C manages its own memory: ownership never crosses the FFI boundary.
 ///
 /// ```c
 /// int processOwned(void);       // malloc → work → free → return sum
@@ -204,10 +204,10 @@ fn cOwnsFullLifecycle() -> ()
     scope.addSearchPath("examples/memory");
     let lib: Library = scope.load(platformExt!("libowned"))?;
 
-    // processOwned: buffer lives only inside C for this call.
+    // `processOwned`: buffer lives only inside C for this call.
     let sum: i32 = lib.call("processOwned").result()?;
 
-    // measureOwnedCopy: internal strdup-like copy, freed before return.
+    // `measureOwnedCopy`: internal `strdup`-like copy, freed before return.
     let len: i32 = lib.call("measureOwnedCopy").arg(c"hello").result()?;
 
     Ok((sum, len))

@@ -81,7 +81,7 @@ mod linux
   #[allow(dead_code)]
   pub const SignalNumber: i32 = 10; // SIGUSR1
 
-  // sprintf
+  // `sprintf`
   #[allow(dead_code)]
   pub const SprintfLibPath: &str = LibcPath;
   #[allow(dead_code)]
@@ -136,7 +136,7 @@ mod macos
   #[allow(dead_code)]
   pub const SignalNumber: i32 = 10; // SIGUSR1
 
-  // sprintf
+  // `sprintf`
   #[allow(dead_code)]
   pub const SprintfLibPath: &str = LibcPath;
   #[allow(dead_code)]
@@ -184,7 +184,7 @@ mod windows
   pub const StrdupSymbolName: &str = "_strdup";
 
   // No `clock_gettime` in the `UCRT`; `GetSystemTimeAsFileTime` writes a `FILETIME`
-  // (`u64` ticks, 100ns since 1601-01-01) instead of a two-field timespec.
+  // (`u64` ticks, `100ns` since 1601-01-01) instead of a two-field timespec.
   #[allow(dead_code)]
   pub const TimeLibPath: &str = "kernel32.dll";
   #[allow(dead_code)]
@@ -197,7 +197,7 @@ mod windows
   #[allow(dead_code)]
   pub const SignalNumber: i32 = 15; // SIGTERM
 
-  // sprintf
+  // `sprintf`
   #[allow(dead_code)]
   pub const SprintfLibPath: &str = "ntdll.dll";
   #[allow(dead_code)]

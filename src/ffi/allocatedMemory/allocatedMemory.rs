@@ -7,7 +7,7 @@ use bytemuck::{Pod, Zeroable};
 use std::marker::PhantomData;
 // =================================================================================================
 
-/// AllocatedMemory itself is needed when allocating memory on the Rust side;
+/// `AllocatedMemory` itself is needed when allocating memory on the Rust side;
 /// It is an RAII wrapper over memory allocated on the heap of the zygote
 /// clone via [`Scope::alloc`](crate::ffi::scope::Scope::alloc); Automatically sends a `Free` request 
 /// when going out of scope (`Drop`).

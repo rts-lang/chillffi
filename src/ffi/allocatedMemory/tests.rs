@@ -45,7 +45,7 @@ fn write() -> ()
 
 // ===============================================================================================
 
-/// A simple C-like struct for readStruct/writeStruct.
+/// A simple C-like struct for `readStruct`/`writeStruct`.
 #[repr(C)]
 #[derive(Copy, Clone, Pod, Zeroable, Debug, PartialEq)]
 struct TestStruct
@@ -170,7 +170,7 @@ fn readStructBufferTooSmall() -> ()
   use crate::ffi::errors::FFIError;
 
   let err: FFIError = ffi!(|scope| {
-    // TestStruct is `16 bytes`; this buffer is only 4.
+    // `TestStruct` is `16 bytes`; this buffer is only 4.
     let mem: AllocatedMemory = scope.alloc(4)?;
     Ok(mem.readStruct::<TestStruct>())
   }).expect("ffi block failed")
