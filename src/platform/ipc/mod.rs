@@ -1,9 +1,9 @@
-//! Transport: platform-specific IPC between Runtime and Zygote (Clone).
+//! Transport: platform-specific `IPC` between Runtime and Zygote (Clone).
 //!
 //! Each backend implements the same [`Transport`] trait, so [`crate::zygote`]
 //! stays platform-neutral.
 //!
-//! The IPC payload ([`FFIRequest`] / [`FFIResponse`]) is the same on every
+//! The `IPC` payload ([`FFIRequest`] / [`FFIResponse`]) is the same on every
 //! backend: `serde` on top of whatever the backend transports.
 // =================================================================================================
 use crate::ffi::errors::FFIError;
@@ -163,10 +163,10 @@ pub enum FFIResponse
 
 // =================================================================================================
 
-/// Trait abstracting IPC between the Runtime and a Zygote Clone.
+/// Trait abstracting `IPC` between the Runtime and a Zygote Clone.
 ///
 /// One concrete implementation per platform — see module-level docs. The
-/// trait owns the whole IPC lifecycle:
+/// trait owns the whole `IPC` lifecycle:
 /// 1. [`spawnZygote`](Transport::spawnZygote) — Runtime spawns `Main Zygote` and
 ///    gets back a control-plane handle.
 /// 2. [`zygoteControlLoop`](Transport::zygoteControlLoop) — `Main Zygote` runs

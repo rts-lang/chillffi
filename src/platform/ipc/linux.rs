@@ -46,7 +46,7 @@ const BackendName: &str = "linux-ipc-channel";
 #[derive(Serialize, Deserialize)]
 pub enum ZygoteCommand
 {
-  /// Ask `Main Zygote` to `fork` a clone and return IPC endpoints to it.
+  /// Ask `Main Zygote` to `fork` a clone and return `IPC` endpoints to it.
   SpawnClone
 }
 

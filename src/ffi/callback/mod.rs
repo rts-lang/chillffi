@@ -37,7 +37,7 @@ pub trait Callable<Args, Output>: Send
 // =================================================================================================
 
 /// Decodes bytes produced by `Sendable::encode` into a callable object.
-/// Called inside the zygote clone after receiving the bytes over IPC —
+/// Called inside the zygote clone after receiving the bytes over `IPC` —
 /// requires no startup registration of any kind in that process.
 ///
 /// Not generic over `Args`/`Output` any more: the fn pointer it transmutes

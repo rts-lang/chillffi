@@ -8,7 +8,7 @@
 //!    ([`supervisorLoop`]),
 //! 4. hands out clone handles to callers via [`ClonedZygote::getMeClone`].
 //!
-//! All IPC details are hidden behind the [`ipc::Transport`] trait.
+//! All `IPC` details are hidden behind the [`ipc::Transport`] trait.
 // =================================================================================================
 pub use crate::platform::ipc::{FFIRequest, FFIResponse};
 use crate::ffi::errors::FFIError;

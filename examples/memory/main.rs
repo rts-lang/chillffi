@@ -43,7 +43,7 @@ fn main() -> ()
 
 /// 1. Rust-owned input.
 ///
-/// `Vec<u8>`, `&str`, `CString` are serialized over IPC into the clone for the
+/// `Vec<u8>`, `&str`, `CString` are serialized over `IPC` into the clone for the
 /// duration of the call. After the call returns the temporary buffer in the
 /// clone is gone — storing that pointer inside C would be a use-after-free.
 ///
@@ -54,7 +54,7 @@ fn rustOwnedInput() -> ()
   let len: usize = ffi!(|scope| {
     let libc: Library = scope.load(LibcPath)?;
 
-    // Rust owns the bytes. IPC places a temporary copy in the clone;
+    // Rust owns the bytes. `IPC` places a temporary copy in the clone;
     // `strlen` only reads it for this call and does not retain the pointer.
     let len: usize = libc.call("strlen").arg(c"hello from rust").result()?;
     Ok(len)

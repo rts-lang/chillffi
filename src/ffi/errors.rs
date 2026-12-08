@@ -14,7 +14,7 @@ pub enum FFIError
   /// The call is executed outside the context of the [`crate::ffi!`] macro.
   NoActiveZygoteScope,
   
-  /// IPC communication failure with the zygote process.
+  /// `IPC` communication failure with the zygote process.
   ZygoteCommunicationFailed(String),
 
   // ===============================================================================================
@@ -36,10 +36,10 @@ pub enum FFIError
 
   // ===============================================================================================
   
-  /// Data serialization error during IPC.
+  /// Data serialization error during `IPC`.
   EncodeFailed(String),
   
-  /// Data deserialization error during IPC.
+  /// Data deserialization error during `IPC`.
   DecodeFailed(String),
 
   // ===============================================================================================

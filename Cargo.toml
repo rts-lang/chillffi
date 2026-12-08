@@ -87,7 +87,7 @@ cc = "1.2"
 
 bincode = { version = "2.0.1", features = ["serde"] }
 # Provides binary serialization format for serde, used for efficient encoding
-# and decoding of IPC messages between isolated processes.
+# and decoding of `IPC` messages between isolated processes.
 
 libloading = { version = "0.9.0" }
 # Used for dynamic library loading (`libraryPath`)
@@ -129,7 +129,7 @@ ipc-channel = {
   package = "ipc-channel-ns",
   version = "=0.23.1"
 }
-# Cross-platform IPC:
+# Cross-platform `IPC`:
 # - Unix sockets + `SCM_RIGHTS` on Linux;
 # - Mach ports on macOS;
 # - Named pipes on Windows.

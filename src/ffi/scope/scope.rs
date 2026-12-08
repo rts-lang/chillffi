@@ -436,7 +436,7 @@ impl<'g> Drop for Scope<'g>
 /// RAII owner of an isolated FFI execution context.
 ///
 /// Created by [`FFIScope::enter`]. Holds:
-/// - a cloned zygote process and its IPC socket — any FFI operation sent
+/// - a cloned zygote process and its `IPC` socket — any FFI operation sent
 ///   through this thread's stack lands in this clone,
 /// - an internal `ScopeGuard` that anchors the `'g` lifetime of [`Scope`],
 ///   [`AllocatedMemory<'g>`] and [`Library<'g>`].
@@ -468,7 +468,7 @@ impl FFIScope
 {
   /// Enters a new isolated FFI context: forks a fresh zygote clone and
   /// prepares a scope guard. Returns an error if the global zygote has
-  /// not been initialized or if the fork / IPC handshake fails.
+  /// not been initialized or if the `fork` / `IPC` handshake fails.
   pub fn enter() -> Result<Self, FFIError>
   {
     let zygote: ClonedZygote = ClonedZygote::getMeClone()?;

@@ -70,8 +70,8 @@ fn runtimeSurvivesAfterCrash() -> ()
 // ===============================================================================================
 
 /// Repeated sequential `ffi!` blocks stress the control plane:
-/// each iteration does `SpawnClone` → IPC bootstrap → `drop`/`kill`.
-/// This is the minimal regression for the IPC race that previously
+/// each iteration does `SpawnClone` → `IPC` bootstrap → `drop`/`kill`.
+/// This is the minimal regression for the `IPC` race that previously
 /// appeared only under high test volume (many independent clones
 /// from one `Main zygote` in a single process).
 #[test]
@@ -97,7 +97,7 @@ fn sequentialCloneStress() -> ()
 }
 
 /// Concurrent `ffi!` from several threads is the scenario that
-/// exposed the original Darwin IPC bug (dead FD / `Bogus destination port`
+/// exposed the original `Darwin IPC` bug (dead `FD` / `Bogus destination port`
 /// under parallel `SpawnClone`). Channels are created after `fork` and
 /// handed over via `IpcOneShotServer`; this test keeps pressure on that
 /// path so a regression cannot hide behind sequential-only runs.

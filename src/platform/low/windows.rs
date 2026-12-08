@@ -2,7 +2,7 @@
 //!
 //! `RtlCloneUserProcess` does CoW cloning: the clone gets a copy of the memory
 //! of `Main Zygote` and an `empty` handle table. Everything the clone needs from
-//! the OS (`CSRSS` connection, IPC channels) is therefore created again inside
+//! the OS (`CSRSS` connection, `IPC` channels) is therefore created again inside
 //! it — see `reconnectCsr` here and `cloneBootstrapLoop` in `ipc::windows`.
 // =================================================================================================
 use std::ffi::c_void;

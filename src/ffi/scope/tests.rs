@@ -169,7 +169,7 @@ fn scopeRetention() -> ()
     let libm: Library = scope.load(LibmPath)?;
     let r1: f64 = libm.call("sqrt").arg::<f64>(9.0).result()?;
 
-    // 2. load libc, call abs(-7) on the SAME zygote clone.
+    // 2. load `libc`, call abs(-7) on the SAME zygote clone.
     let libc: Library = scope.load(LibcPath)?;
     let _abs: i32 = libc.call("abs").arg::<i32>(-7).result()?;
 

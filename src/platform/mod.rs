@@ -1,6 +1,6 @@
 //! Platform layer.
 //!
-//! Currently exposes only [`ipc`], which abstracts the IPC between the
+//! Currently exposes only [`ipc`], which abstracts the `IPC` between the
 //! Runtime and the Zygote (Clone). Future platform-specific code
 //! (file-system resolution, OS error mapping, ...) belongs here too.
 // =================================================================================================

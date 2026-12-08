@@ -11,13 +11,19 @@
 // survive *inside* a crashed clone, but the parent process — and every
 // FFI call made after this one — must be completely unaffected.
 
+// =====================================================================================================================
+
+// todo desc
 ChillffiExport void triggerSegfault(void)
 {
   volatile int *p = (int *)0;
   *p = 1;
 }
 
+// todo desc
 ChillffiExport void triggerAbort(void)
 {
   abort();
 }
+
+// =====================================================================================================================
