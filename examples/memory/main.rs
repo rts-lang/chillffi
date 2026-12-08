@@ -16,11 +16,14 @@ use chillffi::ffi::types::primitive::Pointer;
 ///
 /// 1. **Rust data** — owned on the Runtime side, copied into the clone for the
 ///    duration of a single call. C must not keep the pointer after the call returns.
+/// 
 /// 2. **chillffi allocation** (`scope.alloc` → `AllocatedMemory`) — allocated on
 ///    the clone's heap, owned by us, freed automatically on `Drop`.
+/// 
 /// 3. **C allocation, we free** (`malloc` / `strdup` + `Scope::free`) — C allocated,
 ///    we release through the same underlying allocator. `libc.call("free")` is an
-///    equivalent fallback when the pointer came from the same CRT.
+///    equivalent fallback when the pointer came from the same `CRT`.
+/// 
 /// 4. **C owns the full lifecycle** — C allocates `and` frees inside its own code.
 ///    No pointer escapes; Rust never calls `Scope::free` or `free`. See `owned.c`.
 ///
@@ -139,7 +142,7 @@ fn chillffiAllocation() -> ()
 ///
 /// Read/write go through `Scope::readMemory` / `Scope::writeMemory`.
 /// Release goes through `Scope::free` — valid when the pointer came from the
-/// same underlying allocator `chillffi` uses (`malloc` / CRT on the supported
+/// same underlying allocator `chillffi` uses (`malloc` / `CRT` on the supported
 /// platforms). Equivalent fallback: `libc.call("free").arg(ptr).void()?`.
 ///
 /// If the library has its own heap or a paired destroy API, do not use this —
@@ -166,6 +169,7 @@ fn cAllocationWeFree() -> ()
     assert_eq!(&after[..10], b"OWNED BY C");
 
     // Manual release — we are not the allocator, so `Drop` will not help.
+    //
     // Fallback when you prefer the C symbol explicitly:
     //   `libc.call("free").arg(ptr).void()?;`
     Scope::free(ptr)?;

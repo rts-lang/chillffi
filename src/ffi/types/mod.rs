@@ -45,7 +45,7 @@ pub(crate) enum Value
   /// Store the address as a regular number;
   ///
   /// The address is stored as usize rather than as a raw pointer — for two reasons:
-  /// serialization through bincode/serde (raw pointers cannot do this)
+  /// serialization through `bincode`/`serde` (raw pointers cannot do this)
   /// and the fact that the owner of the memory is the C code on the zygote clone side,
   /// not Rust.
   ///

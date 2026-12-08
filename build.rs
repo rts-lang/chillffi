@@ -109,7 +109,7 @@ fn compileUnix(source: &Path, output: &Path) -> bool
 /// not on `PATH` outside a Developer Command Prompt, and the probe also
 /// sets up the `INCLUDE`/`LIB` environment the linker needs.
 ///
-/// `/MD` links the shared CRT; `/MT` would give this `DLL` its own static CRT
+/// `/MD` links the shared `CRT`; `/MT` would give this `DLL` its own static `CRT`
 /// (and its own private `errno`, invisible from this process). Import-lib
 /// and object files go to `OUT_DIR`, so only the `.dll` lands next to the
 /// `.c` source, matching the Unix layout.

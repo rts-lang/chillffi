@@ -10,7 +10,7 @@ use chillffi::ffi::scope::Scope;
 /// Errno capture: per-call, per-scope, and global. Priority: call > scope > global.
 ///
 /// On Windows there is a second error channel — `GetLastError()` — captured
-/// under the **same** `.errno()` / `setReadErrno` flag as `CRT` `errno`. Read it
+/// under the same `.errno()` / `setReadErrno` flag as `CRT` `errno`. Read it
 /// with [`Scope::lastOsError`]. There is no separate builder method: one flag
 /// controls both channels. On Unix `lastOsError()` is always `None`.
 fn main() -> ()
@@ -56,7 +56,7 @@ fn scopeErrno() -> ()
     let result: i32 =
       liberrno.call("failWithErrno")
         .arg::<i32>(4 /* EINTR */)
-        .result()?; // no .errno() — inherits the scope default
+        .result()?; // no `.errno()` — inherits the scope default.
 
     assert_eq!(result, -1);
     Ok(Scope::lastErrno())
@@ -78,7 +78,7 @@ fn globalErrno() -> ()
     let result: i32 =
       liberrno.call("failWithErrno")
         .arg::<i32>(9 /* EBADF */)
-        .result()?; // no .errno(), no scope override — inherits the global default
+        .result()?; // no `.errno()`, no scope override — inherits the global default.
 
     assert_eq!(result, -1);
     Ok(Scope::lastErrno())

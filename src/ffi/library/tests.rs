@@ -37,7 +37,7 @@ fn errnoNoneWhenNotRequested() -> ()
       libc.call(OpenSymbolName)
         .arg(c"/no/such/chillffi/test/path2")
         .arg::<i32>(0)
-        .result()?; // no .errno()
+        .result()?; // no `.errno()`.
     assert_eq!(fd, -1);
     Ok(Scope::lastErrno())
   }).expect("errno-off test failed");
@@ -80,7 +80,7 @@ fn osErrorNoneWhenNotRequested() -> ()
     let result: i32 =
       lib.call("failWithOsError")
         .arg::<u32>(5)
-        .result()?; // no .errno()
+        .result()?; // no `.errno()`.
     assert_eq!(result, -1);
     Ok(Scope::lastOsError())
   }).expect("osError-off test failed");

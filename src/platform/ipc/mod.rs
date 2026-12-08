@@ -207,7 +207,7 @@ pub trait Transport: 'static
   /// Spawns the `Main Zygote` process and returns its handle (Runtime side).
   fn spawnZygote() -> io::Result<Self::ZygoteHandle>;
 
-  /// Runtime → `Main Zygote`: asks the `Main Zygote` to fork / clone and return
+  /// Runtime → `Main Zygote`: asks the `Main Zygote` to `fork` / clone and return
   /// the clone's [`Bootstrap`](Transport::Bootstrap).
   fn sendSpawnClone(handle: &Self::ZygoteHandle) -> io::Result<Self::Bootstrap>;
 
@@ -229,7 +229,7 @@ pub trait Transport: 'static
   /// [`zygoteControlLoop`](Transport::zygoteControlLoop)'s argument).
   ///
   /// Optional: backends whose clones inherit their endpoints from the
-  /// fork have nothing to prepare and keep this default.
+  /// `fork` have nothing to prepare and keep this default.
   #[allow(dead_code)]
   fn cloneEnter(_flag: Option<String>) -> io::Result<(Self::CloneSide, Self::Bootstrap)>
   {

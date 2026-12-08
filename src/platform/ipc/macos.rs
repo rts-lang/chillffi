@@ -183,7 +183,7 @@ impl TransportTrait for Transport
     })
   }
 
-  /// Runtime asks `Main Zygote` to fork a clone.
+  /// Runtime asks `Main Zygote` to `fork` a clone.
   fn sendSpawnClone(handle: &Self::ZygoteHandle) -> io::Result<Self::Bootstrap>
   {
     handle

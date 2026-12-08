@@ -55,7 +55,7 @@ pub fn decode(bytes: &[u8]) -> Result<ErasedCallable, CallError>
   // `fn` item pointer in this exact executable, transmitted, and resolved back.
   //
   // Soundness relies strictly on both processes running the identical binary file
-  // (zygote guarantees this via re-exec of `current_exe()`).
+  // (zygote guarantees this via `re-exec` of `current_exe()`).
   //
   // As a second line of defense, the target function re-checks both the
   // call-site tag and the argument/return type tag before it deserializes
@@ -104,7 +104,7 @@ pub mod sealed
 
 // =================================================================================================
 
-/// Wraps a closure so it can cross the zygote fork.
+/// Wraps a closure so it can cross the zygote `fork`.
 ///
 /// Variables from the surrounding environment are captured automatically
 /// as a standard `move` closure. 
@@ -117,7 +117,7 @@ pub mod sealed
 /// The closure's captured state is transmitted as a raw bit-copy of its memory. 
 /// This is sound because:
 /// 1. The `Copy` bound guarantees no `Drop` implementation exists (preventing double-frees).
-/// 2. The target process is a fork/re-exec of this exact binary, ensuring a byte-for-byte 
+/// 2. The target process is a `fork`/`re-exec` of this exact binary, ensuring a byte-for-byte 
 ///    identical memory layout for the monomorphized closure.
 ///
 /// The macro expansion generates a per-call-site decode function, maintaining 
@@ -188,7 +188,7 @@ macro_rules! callback
             );
           }
 
-          // No serde/bincode here: the captured environment travels as a
+          // No `serde`/`bincode` here: the captured environment travels as a
           // raw bit-copy (see `Sendable::fromClosure`) and is read back the
           // same way. Sound only because `F: Copy` (no `Drop` to double-run)
           // and both ends are the same compiled binary (identical layout).

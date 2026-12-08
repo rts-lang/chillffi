@@ -86,7 +86,7 @@ cc = "1.2"
 [dependencies]
 
 bincode = { version = "2.0.1", features = ["serde"] }
-# Provides binary serialization format for serde, used for efficient encoding
+# Provides binary serialization format for `serde`, used for efficient encoding
 # and decoding of `IPC` messages between isolated processes.
 
 libloading = { version = "0.9.0" }

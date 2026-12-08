@@ -3,14 +3,14 @@
 //! `ipc-channel` on both planes (`SOCK_SEQPACKET` sockets and `SCM_RIGHTS`
 //! under the hood). Unlike macOS, `fork` needs no workaround here: file
 //! descriptors are inherited by the child as they are, so the data channels
-//! are created in `Main Zygote` `before` the fork and the clone simply keeps
+//! are created in `Main Zygote` `before` the `fork` and the clone simply keeps
 //! its ends.
 //!
 //! - **Control plane** (Runtime ↔ `Main Zygote`): one `IpcOneShotServer` set up
 //!   in the Runtime; `Main Zygote` connects with `IpcSender::connect(name)`,
 //!   hands over its own `IpcSender<ZygoteCommand>` + `IpcReceiver<ZygoteReply>`,
 //!   and the one-shot is dropped. `Main Zygote` is started with
-//!   `Command::new(...)` (fork **and** exec) — a direct `fork()` from a
+//!   `Command::new(...)` (`fork` and `exec`) — a direct `fork()` from a
 //!   warmed-up multithreaded Runtime would inherit locked mutexes, `exec()`
 //!   wipes that state.
 //!
@@ -180,7 +180,7 @@ impl TransportTrait for Transport
     })
   }
 
-  /// Runtime asks `Main Zygote` to fork a clone and returns its bootstrap.
+  /// Runtime asks `Main Zygote` to `fork` a clone and returns its bootstrap.
   fn sendSpawnClone(handle: &Self::ZygoteHandle) -> io::Result<Self::Bootstrap>
   {
     handle
@@ -360,7 +360,7 @@ fn zygoteLoop(serverName: String) -> !
     {
       ZygoteCommand::SpawnClone =>
       {
-        // The data channels of the new clone, before the fork: the child
+        // The data channels of the new clone, before the `fork`: the child
         // inherits every descriptor as it is.
         let (requestTx, requestRx): (
           IpcSender<FFIRequest>,

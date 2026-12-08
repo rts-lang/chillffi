@@ -88,7 +88,7 @@
 //! This is all because FFI requires a manual bridge and it is not always
 //! possible to make one.
 //!
-//! **chillffi** works on a different principle — you can write any FFI code
+//! `chillffi` works on a different principle — you can write any FFI code
 //! inside isolated blocks. Because FFI should not be scattered throughout your
 //! code — this is an unsafe approach. Therefore, we write it in isolation and
 //! preferably briefly, only when necessary.

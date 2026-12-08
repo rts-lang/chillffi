@@ -173,7 +173,7 @@ There are currently 2 flags.
 `#[ctor]` entrypoint before `main()`.
 
   Disable it (`--no-default-features`) when the host needs to initialize
-  the `Main Zygote` manually with an explicit initZygote call.
+  the `Main Zygote` manually with an explicit `initZygote` call.
 
 - `docsrs` is not included in `default`.
 It is needed exclusively for building documentation on `docs.rs`.

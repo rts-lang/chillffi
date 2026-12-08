@@ -83,7 +83,7 @@ fn structAsCallParameter() -> ()
 
     lib.call("process").arg(dataMem.asPointer()).void()?;
 
-    // dataMem/valuesMem free themselves (Drop) when this block ends — process()
+    // `dataMem`/`valuesMem` free themselves (`Drop`) when this block ends — `process()`
     // only read from `data`, it never took ownership of the allocation.
     lib.call("getSum").result()
   }).expect("dynamic struct parameter failed");
@@ -115,9 +115,9 @@ fn structAsCallResult() -> ()
       .map(|b| i32::from_ne_bytes(*b))
       .collect();
 
-    // process() malloc'd both the struct and its values array — free both
-    // through the C side's own freeData(), since only the C side knows the
-    // true allocation shape (here, that `values` was a separate malloc).
+    // `process()` `malloc`'d both the struct and its values array — free both
+    // through the C side's own `freeData()`, since only the C side knows the
+    // true allocation shape (here, that `values` was a separate `malloc`).
     lib.call("freeData").arg(dataPtr).void()?;
 
     Ok(values)

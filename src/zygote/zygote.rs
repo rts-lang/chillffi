@@ -59,7 +59,7 @@ use crate::platform::ipc::windows::CloneFlag;
        even if the `Main zygote` does not use Runtime instructions,
        it still declares them and they exist inside,
        although they will never be used.
-       In some way, `exec()` and ctor solve this, but this solution fully solves it.
+       In some way, `exec()` and `ctor` solve this, but this solution fully solves it.
 */
 
 // =================================================================================================
@@ -101,7 +101,7 @@ pub fn setZygoteCommand(program: std::ffi::OsString, args: Vec<std::ffi::OsStrin
 }
 
 /// Builds the launch `Command` of the `Main Zygote`: either the custom host
-/// command ([`ZygoteLaunch`]) or the fallback re-exec of the current
+/// command ([`ZygoteLaunch`]) or the fallback `re-exec` of the current
 /// executable with [`ZygoteFlag`].
 ///
 /// Single place for every platform backend — the bootstrap server name
@@ -290,10 +290,10 @@ pub fn initZygote() -> io::Result<()>
 /// [`runAsZygoteNamed`] (never returns); a bare `ZygoteFlag` without a name
 /// cannot happen without manual interference, so the process exits.
 /// 
-/// On Windows the legacy `CloneFlag` re-exec path is handled as well.
+/// On Windows the legacy `CloneFlag` `re-exec` path is handled as well.
 /// Returns normally only in a regular host process.
 ///
-/// The caller is the ctor entrypoint only: `zygoteEntrypoint` (`autoInit`) —
+/// The caller is the `ctor` entrypoint only: `zygoteEntrypoint` (`autoInit`) —
 /// a manual host has no `argv`-dispatch at all, its command enters
 /// [`runAsZygoteNamed`] directly.
 #[cfg(feature = "autoInit")]
