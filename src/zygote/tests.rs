@@ -70,7 +70,7 @@ fn runtimeSurvivesAfterCrash() -> ()
 // ===============================================================================================
 
 /// Repeated sequential `ffi!` blocks stress the control plane:
-/// each iteration does `SpawnClone` → `IPC` bootstrap → `drop`/`kill`.
+/// each iteration does `SpawnClone` → `IPC bootstrap` → `drop`/`kill`.
 /// This is the minimal regression for the `IPC` race that previously
 /// appeared only under high test volume (many independent clones
 /// from one `Main zygote` in a single process).
@@ -138,8 +138,8 @@ fn concurrentCloneStress() -> ()
 }
 
 /// Pure `create`/`drop` of clones without any FFI call.
-/// Isolates the control-plane path (`SpawnClone` + channel
-/// bootstrap + kill) from library loading and `libffi` work.
+/// Isolates the control-plane path (`SpawnClone` + `channel`
+/// `bootstrap` + `kill`) from library loading and `libffi` work.
 #[test]
 fn rapidCloneCreateDrop() -> ()
 {

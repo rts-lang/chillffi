@@ -42,7 +42,7 @@ const ProcessQueryLimitedInformation: u32 = 0x1000;
 /// `GetExitCodeProcess` reports this while the process is still running.
 const StillActive: u32 = 259;
 
-/// `OpenProcess` fails with this for a pid that no longer exists.
+/// `OpenProcess` fails with this for a `PID` that no longer exists.
 const ErrorInvalidParameter: u32 = 87;
 
 // =================================================================================================
@@ -191,7 +191,7 @@ struct SymbolInfo
 #[link(name = "kernel32")]
 unsafe extern "system"
 {
-  /// Opens an existing process by pid.
+  /// Opens an existing process by `PID`.
   fn OpenProcess(desiredAccess: u32, inheritHandle: i32, processId: u32) -> Handle;
 
   /// Terminates the given process.
@@ -224,10 +224,10 @@ unsafe extern "system"
   /// Attaches the calling process to the console of another process.
   fn AttachConsole(dwProcessId: u32) -> i32;
 
-  /// Returns the pid of the calling process.
+  /// Returns the `PID` of the calling process.
   fn GetCurrentProcessId() -> u32;
 
-  /// Maps a process id to a terminal session id.
+  /// Maps a process `ID` to a terminal session `ID`.
   fn ProcessIdToSessionId(processId: u32, sessionId: *mut u32) -> i32;
 
   /// Retrieves the exit code of a process.
@@ -318,7 +318,7 @@ unsafe extern "C"
 /// No-op on Windows (no `SIGCHLD` equivalent to ignore).
 pub const fn ignoreChildExits() -> () {}
 
-/// Terminates the process identified by `pid`.
+/// Terminates the process identified by `PID`.
 pub fn killProcess(pid: low::ProcessId) -> ()
 {
   let process: Handle = unsafe{ OpenProcess(ProcessTerminate, 0, pid) };
@@ -329,7 +329,7 @@ pub fn killProcess(pid: low::ProcessId) -> ()
   unsafe{ CloseHandle(process) };
 }
 
-/// Waits until the process identified by `pid` exits.
+/// Waits until the process identified by `PID` exits.
 pub fn waitProcess(pid: low::ProcessId) -> ()
 {
   let process: Handle = unsafe{ OpenProcess(Synchronize, 0, pid) };
@@ -345,7 +345,7 @@ pub fn waitProcess(pid: low::ProcessId) -> ()
 /// A clone starts with a copy of the memory of `Main zygote`, and the `RNG`
 /// behind `Uuid::new_v4` (`ProcessPrng`) keeps its state there: clones taken
 /// from the same `Main zygote` then draw the same UUIDs, i.e. the same
-/// `ipc-channel` pipe names. Skipping a pid/time dependent amount of output
+/// `ipc-channel` pipe names. Skipping a `PID`/`time` dependent amount of output
 /// puts every clone at its own place in the stream (up to `1 MiB`, well below a
 /// millisecond).
 pub fn decorrelateRandom() -> ()
@@ -362,7 +362,7 @@ pub fn decorrelateRandom() -> ()
 
 /// Exit code of a process that has terminated; `None` while it is running.
 ///
-/// A pid that cannot be opened any more (`ERROR_INVALID_PARAMETER`) is a
+/// A `PID` that cannot be opened any more (`ERROR_INVALID_PARAMETER`) is a
 /// process that is gone: `Some(u32::MAX)`.
 pub fn processExitCode(pid: low::ProcessId) -> Option<u32>
 {
@@ -391,7 +391,7 @@ pub fn reattachConsole() -> ()
   }
 }
 
-/// Returns the pid of the calling process.
+/// Returns the `PID` of the calling process.
 pub fn currentProcessId() -> u32
 {
   unsafe{ GetCurrentProcessId() }
@@ -410,7 +410,7 @@ pub fn closeHandle(h: Handle) -> ()
 /// Result of a successful `RtlCloneUserProcess` call.
 pub struct CloneResult
 {
-  /// Pid of the newly created clone.
+  /// `PID` of the newly created clone.
   pub pid: low::ProcessId,
   
   /// Handle to the clone process.
@@ -462,7 +462,7 @@ pub fn cloneProcess() -> Result<CloneResult, i32>
 ///
 /// A process object lives exactly as long as somebody holds a handle to it.
 /// Without this, a clone that dies right after `RtlCloneUserProcess` is gone
-/// before the Runtime can ask why (`OpenProcess` fails with
+/// before the `Runtime` can ask why (`OpenProcess` fails with
 /// `ERROR_INVALID_PARAMETER`); with it, `processExitCode` still has the answer.
 /// Handles are stored as `usize`: a raw pointer is not `Send`.
 static RecentCloneProcesses: Mutex<Vec<usize>> = Mutex::new(Vec::new());

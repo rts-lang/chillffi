@@ -61,7 +61,7 @@ fn readDynamicStruct() -> ()
 /// struct Data { int size; int *values; };
 /// void process(struct Data *data);
 /// ```
-/// Runtime layout, `allocStruct` + `writeDynamicStruct`.
+/// `Runtime` layout, `allocStruct` + `writeDynamicStruct`.
 fn structAsCallParameter() -> ()
 {
   let dataShape: Vec<Type> = vec![Type::I32, Type::Pointer];

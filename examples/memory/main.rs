@@ -14,7 +14,7 @@ use chillffi::ffi::types::primitive::Pointer;
 
 /// Four ownership boundaries when moving data across the FFI isolation boundary.
 ///
-/// 1. **Rust data** — owned on the Runtime side, copied into the clone for the
+/// 1. **Rust data** — owned on the `Runtime` side, copied into the clone for the
 ///    duration of a single call. C must not keep the pointer after the call returns.
 /// 
 /// 2. **chillffi allocation** (`scope.alloc` → `AllocatedMemory`) — allocated on
