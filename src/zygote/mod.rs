@@ -2,18 +2,12 @@ mod zygote;
 pub use zygote::
 {
   //
-  FFIRequest,
-  FFIResponse,
-
-  //
   ClonedZygote,
   ZygoteGuard,
   ZygoteStack,
 
   //
-  runAsZygoteNamed,
-  setZygoteCommand,
-  initZygote,
+  init,
 
   //
   zygoteCommand
