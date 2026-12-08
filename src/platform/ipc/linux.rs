@@ -3,7 +3,7 @@
 //! `ipc-channel` on both planes (`SOCK_SEQPACKET` sockets and `SCM_RIGHTS`
 //! under the hood). Unlike macOS, `fork` needs no workaround here: file
 //! descriptors are inherited by the child as they are, so the data channels
-//! are created in `Main Zygote` *before* the fork and the clone simply keeps
+//! are created in `Main Zygote` `before` the fork and the clone simply keeps
 //! its ends.
 //!
 //! - **Control plane** (Runtime ↔ `Main Zygote`): one `IpcOneShotServer` set up

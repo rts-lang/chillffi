@@ -266,7 +266,7 @@ fn valueToType(value: &Value) -> Result<Type, FFIError>
 
 // =================================================================================================
 
-/// Expands the number of *builder* arguments (what `.arg()` appended) into
+/// Expands the number of `builder` arguments (what `.arg()` appended) into
 /// the number of C ABI arguments that the first `nfixed` of them occupy on
 /// the `CIF` — `Value::String` alone occupies two (pointer + length), the
 /// rest occupy one each — and validates the variadic boundary on the way:
@@ -952,7 +952,7 @@ fn executeCall(
 }
 
 /// Calls a raw function pointer directly — no `dlopen`/`dlsym`, the address
-/// is already known (typically a pointer previously *returned* by another
+/// is already known (typically a pointer previously `returned` by another
 /// FFI call, e.g. `signal()`'s return value, or a pointer read out of a
 /// dispatch table). Only meaningful within the same clone the pointer came
 /// from — same rules as `Value::Pointer`'s own lifetime.

@@ -1,7 +1,7 @@
 //! Windows backend for [`super::Transport`].
 //!
 //! True process cloning via `RtlCloneUserProcess`; `ipc-channel` for both
-//! planes, as on macOS. What differs is *who* the clone talks to:
+//! planes, as on macOS. What differs is `who` the clone talks to:
 //!
 //! - **Control plane** (Runtime ↔ `Main Zygote`): one `IpcOneShotServer` set
 //!   up in the Runtime; `Main Zygote` connects with `IpcSender::connect(name)`,
@@ -84,7 +84,7 @@ pub enum ZygoteCommand
   /// Ask `Main Zygote` to `RtlCloneUserProcess` a clone.
   ///
   /// `bootstrapName` is the name of the [`IpcOneShotServer`] that the
-  /// *Runtime* listens on: the clone connects to it directly and greets the
+  /// `Runtime` listens on: the clone connects to it directly and greets the
   /// Runtime, `Main Zygote` never touches the data channels.
   SpawnClone { bootstrapName: String }
 }

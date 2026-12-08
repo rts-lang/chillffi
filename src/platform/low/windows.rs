@@ -1,7 +1,7 @@
 //! Windows low layer for zygote clones.
 //!
 //! `RtlCloneUserProcess` does CoW cloning: the clone gets a copy of the memory
-//! of `Main Zygote` and an *empty* handle table. Everything the clone needs from
+//! of `Main Zygote` and an `empty` handle table. Everything the clone needs from
 //! the OS (`CSRSS` connection, IPC channels) is therefore created again inside
 //! it — see `reconnectCsr` here and `cloneBootstrapLoop` in `ipc::windows`.
 // =================================================================================================
@@ -344,7 +344,7 @@ pub fn waitProcess(pid: low::ProcessId) -> ()
 ///
 /// A clone starts with a copy of the memory of `Main Zygote`, and the RNG
 /// behind `Uuid::new_v4` (`ProcessPrng`) keeps its state there: clones taken
-/// from the same `Main Zygote` then draw the *same* UUIDs, i.e. the same
+/// from the same `Main Zygote` then draw the `same` UUIDs, i.e. the same
 /// `ipc-channel` pipe names. Skipping a pid/time dependent amount of output
 /// puts every clone at its own place in the stream (up to 1 MiB, well below a
 /// millisecond).
