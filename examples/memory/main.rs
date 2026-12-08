@@ -84,7 +84,7 @@ fn chillffiAllocation() -> ()
   let received: Vec<u8> = ffi!(|scope| {
     let libc: Library = scope.load(LibcPath)?;
 
-    // int pipefd[2]; — out-parameter that pipe() fills.
+    // `int pipefd[2];` — out-parameter that `pipe()` fills.
     let fdsMem: AllocatedMemory = scope.alloc(8)?;
 
     #[cfg(unix)]
@@ -103,7 +103,7 @@ fn chillffiAllocation() -> ()
     let readFd: i32 = i32::from_ne_bytes(fdsBytes[0..4].try_into().unwrap());
     let writeFd: i32 = i32::from_ne_bytes(fdsBytes[4..8].try_into().unwrap());
 
-    // Second buffer we own — C writes into it via read().
+    // Second buffer we own — C writes into it via `read()`.
     let bufMem: AllocatedMemory = scope.alloc(2)?;
 
     #[cfg(unix)]
@@ -159,7 +159,7 @@ fn cAllocationWeFree() -> ()
     }
 
     // Borrow the bytes without taking ownership of the allocation.
-    let bytes: Vec<u8> = Scope::readMemory(ptr, 10)?; // `owned by C` is `10 bytes` + NUL
+    let bytes: Vec<u8> = Scope::readMemory(ptr, 10)?; // `owned by C` is `10 bytes` + `NUL`.
     assert_eq!(&bytes[..10], b"owned by C");
 
     // Optional mutation through the same channel.

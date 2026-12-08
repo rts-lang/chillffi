@@ -31,7 +31,7 @@ fn segfaultIsContained() -> ()
   println!("ok: segfault contained — {err}");
 }
 
-/// Same for `abort()` (SIGABRT).
+/// Same for `abort()` (`SIGABRT`).
 fn abortIsContained() -> ()
 {
   let result: Result<(), FFIError> = ffi!(|scope| {

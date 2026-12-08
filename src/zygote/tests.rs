@@ -25,7 +25,7 @@ fn segfaultIsIsolated() -> ()
   );
 }
 
-/// Same guarantee for `abort()` (SIGABRT) — a different signal, same boundary.
+/// Same guarantee for `abort()` (`SIGABRT`) — a different signal, same boundary.
 #[test]
 fn abortIsIsolated() -> ()
 {
