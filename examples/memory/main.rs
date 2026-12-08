@@ -47,7 +47,7 @@ fn main() -> ()
 /// duration of the call. After the call returns the temporary buffer in the
 /// clone is gone — storing that pointer inside C would be a use-after-free.
 ///
-/// Safe pattern: pass data C only *reads* during the call (strlen, atoi, …).
+/// Safe pattern: pass data C only *reads* during the call (`strlen`, `atoi`, …).
 /// Unsafe pattern: pass a pointer that C keeps for later (globals, callback tables).
 fn rustOwnedInput() -> ()
 {
@@ -55,7 +55,7 @@ fn rustOwnedInput() -> ()
     let libc: Library = scope.load(LibcPath)?;
 
     // Rust owns the bytes. IPC places a temporary copy in the clone;
-    // strlen only reads it for this call and does not retain the pointer.
+    // `strlen` only reads it for this call and does not retain the pointer.
     let len: usize = libc.call("strlen").arg(c"hello from rust").result()?;
     Ok(len)
   }).expect("rust-owned input failed");
@@ -119,7 +119,7 @@ fn chillffiAllocation() -> ()
     libc.call(CloseSymbolName).arg(readFd).void()?;
     libc.call(CloseSymbolName).arg(writeFd).void()?;
 
-    // fdsMem and bufMem Drop here → Free is sent to the clone. No manual free.
+    // `fdsMem` and bufMem `Drop` here → Free is sent to the clone. No manual free.
     // Although manual free could be done if necessary.
     Ok(readBytes)
   }).expect("chillffi allocation failed");
@@ -165,9 +165,9 @@ fn cAllocationWeFree() -> ()
     let after: Vec<u8> = Scope::readMemory(ptr, 10)?;
     assert_eq!(&after[..10], b"OWNED BY C");
 
-    // Manual release — we are not the allocator, so Drop will not help.
+    // Manual release — we are not the allocator, so `Drop` will not help.
     // Fallback when you prefer the C symbol explicitly:
-    //   libc.call("free").arg(ptr).void()?;
+    //   `libc.call("free").arg(ptr).void()?;`
     Scope::free(ptr)?;
 
     Ok(after)

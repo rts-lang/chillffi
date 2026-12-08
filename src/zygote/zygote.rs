@@ -46,20 +46,20 @@ use crate::platform::ipc::windows::CloneFlag;
        Basically, while one is working, another one is ready to take the hit right after it.
        This should significantly reduce the load in tasks where FFIs go one after another.
     1.1.
-       (By the way, for restarting the main zygote this is very important —
+       (By the way, for restarting the `Main zygote` this is very important —
        you don't have to create a new dirty one, and if one died — you can quickly clone
-       a duplicate through fork() for duplication).
+       a duplicate through `fork()` for duplication).
     2. Dynamic zygote warming. The idea is also simple - depending on the load,
        we increase or decrease the number of cloned zygotes.
        This can be done using different algorithms.
-    3. Splitting the Runtime into 2 parts - where the main zygote as a process initially
+    3. Splitting the Runtime into 2 parts - where the `Main zygote` as a process initially
        will not even see the main Runtime. Something like 2 programs inside one.
        But making 2 programs is not a great approach - there needs to be a single file.
        This can be implemented in different ways. The idea is simple -
-       even if the main zygote does not use Runtime instructions,
+       even if the `Main zygote` does not use Runtime instructions,
        it still declares them and they exist inside,
        although they will never be used.
-       In some way, exec() and ctor solve this, but this solution fully solves it.
+       In some way, `exec()` and ctor solve this, but this solution fully solves it.
 */
 
 // =================================================================================================
@@ -201,8 +201,8 @@ impl ClonedZygote
 
 impl Drop for ClonedZygote
 {
-  /// When drop() is called, the clone is immediately killed,
-  /// the main zygote is not affected.
+  /// When `drop()` is called, the clone is immediately killed,
+  /// the `Main zygote` is not affected.
   fn drop(&mut self) -> ()
   {
     low::killProcess(self.pid);
@@ -234,7 +234,7 @@ impl ZygoteGuard
 impl Drop for ZygoteGuard
 {
   /// Removes exactly this zygote from the stack,
-  /// and Rust automatically calls its drop(), killing the process.
+  /// and Rust automatically calls its `drop()`, killing the process.
   fn drop(&mut self) -> ()
   {
     ZygoteStack.with(|stack| {
@@ -341,7 +341,7 @@ fn zygoteEntrypoint() -> ()
 {
   dispatchZygoteArgv();
 
-  // Do this once to start the main zygote
+  // Do this once to start the `Main zygote`.
   initZygote().expect("Failed to setup zygote");
 }
 

@@ -172,7 +172,7 @@ impl<'g> Scope<'g>
   {
     let stack: &mut Option<HeavyStack> = unsafe{ &mut *self.guard.inner.get() };
 
-    // Initialization of the heavy stack happens only on the first call to alloc()
+    // Initialization of the heavy stack happens only on the first call to `alloc()`.
     if stack.is_none() {
       *stack = Some(HeavyStack{
         pathResolver: None,
@@ -180,7 +180,7 @@ impl<'g> Scope<'g>
       });
     }
 
-    // Memory allocation through zigot
+    // Memory allocation through `zygot`.
     match sendRawRequest(FFIRequest::Alloc { length })? {
       Value::Pointer(address) => Ok(AllocatedMemory::new(address, length)),
       _ => Err(FFIError::Other("Alloc did not return a pointer".to_string()))
@@ -229,7 +229,7 @@ impl<'g> Scope<'g>
   {
     let stack: &mut Option<HeavyStack> = unsafe{ &mut *self.guard.inner.get() };
 
-    // Initialization of the heavy stack happens only on the first call to alloc()
+    // Initialization of the heavy stack happens only on the first call to `alloc()`.
     if stack.is_none() {
       *stack = Some(HeavyStack{
         pathResolver: None,
@@ -237,7 +237,7 @@ impl<'g> Scope<'g>
       });
     }
 
-    // Memory allocation through zygote with alignment
+    // Memory allocation through `zygote` with alignment.
     match sendRawRequest(FFIRequest::AllocAligned { length, alignment })? {
       Value::Pointer(address) => Ok(AllocatedMemory::new(address, length)),
       _ => Err(FFIError::Other("AllocAligned did not return a pointer".to_string()))
@@ -388,7 +388,7 @@ impl<'g> Scope<'g>
 
   /// OS error code captured alongside [`Scope::lastErrno`], under the same
   /// `readErrno` flag. On Windows this is `GetLastError()` — the channel
-  /// most Win32 functions actually report failure through. Always `None`
+  /// most `Win32` functions actually report failure through. Always `None`
   /// on Unix.
   #[inline]
   pub fn lastOsError() -> Option<u32>
@@ -424,7 +424,7 @@ impl<'g> Scope<'g>
 
 impl<'g> Drop for Scope<'g>
 {
-  /// Pops this scope from the thread-local ScopeStack.
+  /// Pops this scope from the `thread-local` `ScopeStack`.
   fn drop(&mut self) -> ()
   {
     ScopeStack.with(|s| { s.borrow_mut().pop() });

@@ -6,7 +6,7 @@ use crate::platform::{platformExt, LibcPath, LibmPath, OpenSymbolName, SprintfLi
 // ===============================================================================================
 
 /// Checks that `.errno()` makes a failed call's errno observable via
-/// `Scope::lastErrno()` — `open()` on a path that can't exist sets ENOENT.
+/// `Scope::lastErrno()` — `open()` on a path that can't exist sets `ENOENT`.
 #[test]
 fn errnoCapturedWhenRequested() -> ()
 {
@@ -241,7 +241,7 @@ fn variadicSprintf() -> ()
   assert_eq!(text, "Hello world 42!");
 }
 
-/// `.variadic()` before any fixed argument is rejected: libffi's
+/// `.variadic()` before any fixed argument is rejected: `libffi`'s
 /// `ffi_prep_cif_var` requires at least one fixed argument
 /// (`nfixedargs >= 1`).
 #[test]

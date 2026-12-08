@@ -135,15 +135,15 @@ fn scopeDefaultEnablesErrno() -> ()
 fn allocAligned() -> ()
 {
   ffi!(|scope| {
-    // 16-byte alignment (typical for SSE)
+    // `16-byte` alignment (typical for `SSE`).
     let mem16: AllocatedMemory = scope.allocAligned(64, 16)?;
     assert_eq!(mem16.address() % 16, 0, "16-byte alignment not met");
 
-    // 32-byte alignment (typical for AVX)
+    // `32-byte` alignment (typical for `AVX`).
     let mem32: AllocatedMemory = scope.allocAligned(64, 32)?;
     assert_eq!(mem32.address() % 32, 0, "32-byte alignment not met");
 
-    // 64-byte alignment (typical for cache lines or AVX-512)
+    // `64-byte` alignment (typical for cache lines or `AVX-512`).
     let mem64: AllocatedMemory = scope.allocAligned(64, 64)?;
     assert_eq!(mem64.address() % 64, 0, "64-byte alignment not met");
 
@@ -165,7 +165,7 @@ fn scopeRetention() -> ()
     let ffiScope: FFIScope = FFIScope::enter()?;
     let scope: Scope<'_> = ffiScope.scope();
 
-    // 1. load libm, call sqrt(9.0) — shares the same zygote.
+    // 1. load `libm`, call `sqrt(9.0)` — shares the same zygote.
     let libm: Library = scope.load(LibmPath)?;
     let r1: f64 = libm.call("sqrt").arg::<f64>(9.0).result()?;
 
@@ -173,7 +173,7 @@ fn scopeRetention() -> ()
     let libc: Library = scope.load(LibcPath)?;
     let _abs: i32 = libc.call("abs").arg::<i32>(-7).result()?;
 
-    // 3. scope.alloc + writeMemory + strlen — AllocatedMemory<'g> is
+    // 3. `scope.alloc` + `writeMemory` + `strlen` — `AllocatedMemory<'g>` is
     // bounded by `ffiScope` (via `scope`), proving the 'g lifetime is real.
     let mem: AllocatedMemory = scope.alloc(32)?;
     Scope::writeMemory(mem.address(), c"retained")?;
@@ -279,7 +279,7 @@ fn dynamicListGetOutOfBoundsErrs() -> ()
   let err: FFIError = ffi!(|scope| {
     let mem: AllocatedMemory = scope.allocStruct(&[Type::I32])?;
     let fields: DynamicList = Scope::readDynamicStruct(mem.address(), &[Type::I32])?;
-    Ok(fields.get::<i64>(5)) // only field 0 exists
+    Ok(fields.get::<i64>(5)) // only field 0 exists.
   }).expect("ffi block failed")
     .expect_err("reading an out-of-bounds field index should fail");
 

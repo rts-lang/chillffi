@@ -96,13 +96,13 @@ libloading = { version = "0.9.0" }
 libffi = { version = "5.2.0" }
 # Provides dynamic calling of C functions with arbitrary signatures
 # (number and types of arguments, return type) at runtime.
-# Unlike statically hardcoded wrappers, libffi allows constructing
+# Unlike statically hardcoded wrappers, `libffi` allows constructing
 # a call on the fly based on a type description, which is good for FFI.
 
 libc = { version = "=1.0.0-alpha.4" }
 # Process control (`fork`/`kill`/`waitpid`, `dladdr`) and the raw allocator
 # (`malloc`/`posix_memalign`/`free`, `_aligned_malloc` on Windows) behind src/sys.
-# Also ENOENT and a couple of other constants used directly in tests.
+# Also `ENOENT` and a couple of other constants used directly in tests.
 
 serde = { version = "1.0.229", features = ["derive"] }
 # Serialization and deserialization of request and response structures.

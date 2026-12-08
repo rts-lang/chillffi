@@ -49,8 +49,10 @@ fn roundtrip() -> ()
 }
 
 /// A single value from the enclosing scope reaches the closure with no
-/// explicit capture list — same idea as `examples/callback.rs` and
-/// `examples/multiCapture.rs`, just as a plain assert instead of prints.
+/// explicit capture list — same idea as `examples/callback/main.rs` (the
+/// no-capture and multi-capture comparators), just as a plain assert instead
+/// of prints.
+/// 
 /// `threshold` is captured automatically, and the comparator runs inside a
 /// real clone, so this proves it was actually serialized across, not just
 /// visible by accident.

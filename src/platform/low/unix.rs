@@ -4,7 +4,7 @@ use std::ffi::c_void;
 use crate::platform::low;
 // =================================================================================================
 
-/// Lets the kernel reap terminated clones so the main zygote never
+/// Lets the kernel reap terminated clones so the `Main zygote` never
 /// accumulates zombies. Must only be called there — with SIGCHLD ignored
 /// in the Runtime, `waitpid` in `supervisorLoop` would fail with `ECHILD`.
 pub fn ignoreChildExits() -> ()

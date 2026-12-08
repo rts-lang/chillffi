@@ -69,7 +69,7 @@ pub enum FFIRequest
   /// `fixedArgs`: variadic-call marker. `Some(n)` means a C-style varargs
   /// function whose first `n` builder arguments (`.arg()` calls) are fixed
   /// and everything after them is variadic (`...`) — the clone then prepares
-  /// the call interface with libffi's `ffi_prep_cif_var` instead of
+  /// the call interface with `libffi`'s `ffi_prep_cif_var` instead of
   /// `ffi_prep_cif`. `None` means a regular fixed-signature call. Always
   /// `None` for [`FFIRequest::CallPointer`].
   Call {

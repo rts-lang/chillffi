@@ -135,13 +135,13 @@ struct CloneSetup
 
 // =================================================================================================
 
-/// Windows Transport: `RtlCloneUserProcess` + ipc-channel.
+/// Windows Transport: `RtlCloneUserProcess` + `ipc-channel`.
 pub struct Transport;
 
 /// Runtime-side handle to the `Main Zygote`.
 pub struct ZygoteHandle
 {
-  /// Common handle (process handle + Drop).
+  /// Common handle (process handle + `Drop`).
   pub base: ZygoteHandleBase,
 
   /// Runtime → `Main Zygote` commands.
@@ -174,11 +174,11 @@ pub struct CloneSide
   pub responseTx: IpcSender<FFIResponse>
 }
 
-/// Clone spawn result: pid and Runtime-side data channel ends.
+/// Clone spawn result: `PID` and Runtime-side data channel ends.
 #[derive(Serialize, Deserialize)]
 pub struct Bootstrap
 {
-  /// PID of the freshly created clone.
+  /// `PID` of the freshly created clone.
   pub pid: u32,
 
   /// Runtime → Clone requests.
@@ -291,7 +291,7 @@ impl TransportTrait for Transport
     let hello: CloneHello = acceptHello(server, &serverName, pid)?;
 
     // Hand it its ends. The clone owns the server of this pipe, so
-    // ipc-channel duplicates the handles straight into the clone.
+    // `ipc-channel` duplicates the handles straight into the clone.
     let setupTx: IpcSender<CloneSetup> = IpcSender::connect(hello.setupName)
       .map_err(|e| {
         low::killProcess(pid);
@@ -402,9 +402,9 @@ impl CloneSideTrait for CloneSide
         Err(_) => std::process::exit(0)
       };
 
-      // catch_unwind: a panic inside the clone must not abort the process
+      // `catch_unwind`: a panic inside the clone must not abort the process
       // (the Runtime would only see a dead channel). Convert to
-      // FFIResponse::Err. Note: true AVs / SEH still kill the process —
+      // `FFIResponse::Err`. Note: true AVs / `SEH` still kill the process —
       // that is intentional isolation.
       let response: FFIResponse =
         match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -548,11 +548,11 @@ fn zygoteLoop(serverName: String) -> !
 {
   low::ignoreChildExits();
 
-  // Resolve the ntdll CSR data block [CsrServerApiRoutine .. RtlpEnvironLookupTable)
-  // and kernelbase!CtrlRoutine once, in the healthy zygote, BEFORE any clone is
+  // Resolve the ntdll `CSR` data block [`CsrServerApiRoutine` .. `RtlpEnvironLookupTable`)
+  // and `kernelbase!CtrlRoutine` once, in the healthy zygote, before any clone is
   // spawned. Children inherit the cached addresses via CoW and use them in
-  // `reconnectCsr()` to zero the stale block, call CsrClientConnectToServer
-  // for BASESRV + USERSRV, and RtlRegisterThreadWithCsrss. No-op on Unix.
+  // `reconnectCsr()` to zero the stale block, call `CsrClientConnectToServer`
+  // for `BASESRV` + `USERSRV`, and `RtlRegisterThreadWithCsrss`. No-op on Unix.
   low::resolveCsrPortHandle();
 
   let (commandTx, commandRx): (
@@ -595,7 +595,7 @@ fn zygoteLoop(serverName: String) -> !
         match low::cloneProcess() {
           Ok(result) => {
             let pid: low::ProcessId = result.pid;
-            // Thread already running (no CREATE_SUSPENDED).
+            // Thread already running (no `CREATE_SUSPENDED`).
             low::closeCloneHandles(&result);
             let _ = replyTx.send(ZygoteReply::Cloned { pid });
           }
@@ -603,23 +603,23 @@ fn zygoteLoop(serverName: String) -> !
             std::mem::forget(commandRx);
             std::mem::forget(replyTx);
 
-            // We are the clone. The inherited ntdll CSR data block
-            // (CsrPortHandle, CsrInitOnceDone, CsrPortHeap, CsrHeap, ...)
-            // references the parent's CSR_PROCESS on the csrss.exe side.
-            // Any Win32/basesrv call (reattachConsole, _stat64 in
-            // handleRequest, etc.) AVs and we die with ERROR_BROKEN_PIPE
-            // (109). reconnectCsr() zeroes the whole block, calls
-            // CsrClientConnectToServer for BASESRV + USERSRV against
+            // We are the clone. The inherited ntdll `CSR` data block
+            // (`CsrPortHandle`, `CsrInitOnceDone`, `CsrPortHeap`, `CsrHeap`, ...)
+            // references the parent's `CSR_PROCESS` on the `csrss.exe` side.
+            // Any `Win32`/`basesrv` call (`reattachConsole`, `_stat64` in
+            // `handleRequest`, etc.) AVs and we die with `ERROR_BROKEN_PIPE`
+            // (109). `reconnectCsr()` zeroes the whole block, calls
+            // `CsrClientConnectToServer` for `BASESRV` + `USERSRV` against
             // \Sessions\{sid}\Windows, and registers the current thread
-            // with RtlRegisterThreadWithCsrss. Best-effort: if symbols
+            // with `RtlRegisterThreadWithCsrss`. Best-effort: if symbols
             // were never resolved, we proceed anyway — same failure mode
             // as before this fix.
             let csrOk: bool = low::reconnectCsr();
 
-            // reattachConsole goes through Win32 → CSRSS. If CSR was
-            // not reconnected (ARM64 without a resolved block), the
-            // stale ALPC port makes FreeConsole/AttachConsole hang —
-            // the clone never reaches cloneBootstrapLoop, and the
+            // `reattachConsole` goes through `Win32` → `CSRSS`. If `CSR` was
+            // not reconnected (`ARM64` without a resolved block), the
+            // stale ALPC port makes `FreeConsole`/`AttachConsole` hang —
+            // the clone never reaches `cloneBootstrapLoop`, and the
             // Runtime waits for the bootstrap until its watchdog fires.
             if csrOk {
               low::reattachConsole();

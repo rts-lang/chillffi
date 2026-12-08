@@ -148,7 +148,7 @@ macro_rules! callback
       let closure = move |$($argName: $argTy),*| -> $retTy { $body };
 
       /// Force monomorphization of a decode function for the exact type of
-      /// `closure`. The returned function pointer is what we store as relativeOffset.
+      /// `closure`. The returned function pointer is what we store as `relativeOffset`.
       fn forceDecode<F>() -> fn(u64, u64, &[u8]) -> ::std::result::Result<
         $crate::ffi::callback::ErasedCallable,
         $crate::ffi::callback::CallError
@@ -190,7 +190,7 @@ macro_rules! callback
 
           // No serde/bincode here: the captured environment travels as a
           // raw bit-copy (see `Sendable::fromClosure`) and is read back the
-          // same way. Sound only because `F: Copy` (no Drop to double-run)
+          // same way. Sound only because `F: Copy` (no `Drop` to double-run)
           // and both ends are the same compiled binary (identical layout).
           if bytes.len() != size_of::<F>() 
           {
@@ -208,7 +208,7 @@ macro_rules! callback
           let state: F = unsafe{ ::std::ptr::read_unaligned(bytes.as_ptr().cast::<F>()) };
 
           /// Rebuild the typed entry that knows how to pull args from
-          /// DynamicList and call the closure directly (`state(a, b, ...)`),
+          /// `DynamicList` and call the closure directly (`state(a, b, ...)`),
           /// no trait-object/trait-method indirection needed.
           fn callTyped<F>(
             state: &F,

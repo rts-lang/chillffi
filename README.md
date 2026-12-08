@@ -94,16 +94,16 @@ using the `ffi!{}` macro and explicit typing:
 ```rust
 fn main() -> ()
 {
-  // Perform an FFI call inside an isolated context using a macro
+  // Perform an FFI call inside an isolated context using a macro.
   let result: f64 = ffi!(|scope| {
-    // Dynamically load the system library
+    // Dynamically load the system library.
     let libm: Library = scope.load("libm.so.6")?;
   
-    // Call the "sqrt" function, specifying the expected return type
+    // Call the `sqrt` function, specifying the expected return type.
     libm.call("sqrt").arg::<f64>(4.0).result()
     
-    // Here libm will be automatically cleared due to drop() when exiting the closure.
-    // You can also do this manually via drop(libm) or libm.unload()?
+    // Here `libm` will be automatically cleared due to `drop()` when exiting the closure.
+    // You can also do this manually via `drop(libm)` or `libm.unload()?`.
   }).expect("FFI call failed");
 
   // Process the typed result
@@ -117,12 +117,12 @@ from the system library `libc.so.6` using `AllocatedMemory`:
 ```rust
 fn main() -> ()
 {
-  // clock_gettime(CLOCK_REALTIME, &timespec) — struct out-param via Alloc/ReadMemory,
-  // the case a plain Pointer can't cover on its own.
+  // `clock_gettime(CLOCK_REALTIME, &timespec)` — struct out-param via `Alloc`/`ReadMemory`,
+  // the case a plain `Pointer` can't cover on its own.
   let (secs, nanos): (i64, i64) = ffi!(|scope| {
     let libc: Library = scope.load("libc.so.6")?;
 
-    // struct timespec { time_t tv_sec; long tv_nsec; } — 16 bytes on x86_64 Linux
+    // `struct timespec { time_t tv_sec; long tv_nsec; }` — `16 bytes` on `x86_64 Linux`.
     let mem: AllocatedMemory = scope.alloc(16)?;
 
     libc.call("clock_gettime")

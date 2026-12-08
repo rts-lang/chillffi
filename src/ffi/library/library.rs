@@ -128,7 +128,7 @@ fn callById(
   fixedArgs: Option<usize>
 ) -> Result<Value, FFIError>
 {
-  // Retrieve the path to the library from the registry and construct an FFIRequest.
+  // Retrieve the path to the library from the registry and construct an `FFIRequest`.
   let registry: RwLockReadGuard<FxHashMap<usize, String>> = getRegistry().read();
   if !registry.contains_key(&libraryId) {
     return Err(FFIError::LibraryNotFound{ libraryPath: libraryPath.to_string() });
@@ -272,7 +272,7 @@ impl<'a, 'g> CallBuilder<'a, 'g>
   /// calling `.variadic()` twice on the same chain.
   ///
   /// The number of fixed arguments is frozen at this moment — it equals the
-  /// number of `.arg()` calls made so far. libffi's `ffi_prep_cif_var`
+  /// number of `.arg()` calls made so far. `libffi`'s `ffi_prep_cif_var`
   /// requires at least one fixed argument, so a chain that calls
   /// `.variadic()` before any `.arg()` fails with
   /// [`FFIError::BadArgument`] at `.result()`/`.void()` time.
@@ -356,7 +356,7 @@ pub struct VariadicCallBuilder<'a, 'g>
   base: CallBuilder<'a, 'g>,
 
   /// Number of fixed arguments: the length of `base.args` at the moment
-  /// `.variadic()` was called. libffi's `ffi_prep_cif_var` takes
+  /// `.variadic()` was called. `libffi`'s `ffi_prep_cif_var` takes
   /// `nfixedargs` and `ntotalargs` separately, so this travels with the
   /// request as `FFIRequest::Call`'s `fixedArgs`.
   fixedArgsCount: usize
@@ -480,8 +480,8 @@ impl<'g> Library<'g>
   pub fn unload(self) -> Result<(), FFIError>
   {
     // Do nothing: at the end of the function self will be dropped,
-    // and the Drop implementation will be triggered, 
-    // which will call unregisterLibrary() itself.
+    // and the `Drop` implementation will be triggered, 
+    // which will call `unregisterLibrary()` itself.
     Ok(())
   }
 }

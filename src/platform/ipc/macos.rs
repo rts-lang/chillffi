@@ -44,12 +44,12 @@ pub enum ZygoteCommand
 
 /// Replies `Main Zygote` → Runtime.
 ///
-/// `IpcSender` / `IpcReceiver` are transferable over ipc-channel themselves
-/// (no manual `sendmsg` / SCM_RIGHTS).
+/// `IpcSender` / `IpcReceiver` are transferable over `ipc-channel` themselves
+/// (no manual `sendmsg` / `SCM_RIGHTS`).
 #[derive(Serialize, Deserialize)]
 pub enum ZygoteReply
 {
-  /// Clone is ready: transferable ipc-channel ends.
+  /// Clone is ready: transferable `ipc-channel` ends.
   Clone {
     pid: u32,
     requestTx: IpcSender<FFIRequest>,
@@ -84,13 +84,13 @@ struct CloneBootstrap
 
 // =================================================================================================
 
-/// macOS Transport: ipc-channel.
+/// macOS Transport: `ipc-channel`.
 pub struct Transport;
 
 /// Runtime-side handle to the `Main Zygote`.
 pub struct ZygoteHandle
 {
-  /// Common handle (process handle + Drop).
+  /// Common handle (process handle + `Drop`).
   pub base: ZygoteHandleBase,
   
   /// Runtime → `Main Zygote` commands.
@@ -120,11 +120,11 @@ pub struct CloneSide
   pub responseTx: IpcSender<FFIResponse>
 }
 
-/// Clone spawn result: pid and Runtime-side data channel ends.
+/// Clone spawn result: `PID` and Runtime-side data channel ends.
 #[derive(Serialize, Deserialize)]
 pub struct Bootstrap
 {
-  /// PID of the freshly created clone.
+  /// `PID` of the freshly created clone.
   pub pid: u32,
 
   /// Runtime → Clone requests.
@@ -321,8 +321,8 @@ fn zygoteLoop(serverName: String) -> !
 {
   low::ignoreChildExits();
 
-  // Control channels: Runtime holds commandTx + replyRx;
-  // `Main Zygote` holds commandRx + replyTx.
+  // Control channels: Runtime holds `commandTx` + `replyRx`;
+  // `Main Zygote` holds `commandRx` + `replyTx`.
   let (commandTx, commandRx): (
     IpcSender<ZygoteCommand>,
     IpcReceiver<ZygoteCommand>
