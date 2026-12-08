@@ -327,7 +327,7 @@ impl From<&Type> for LibffiType
 ///
 /// # Memory Lifetime Constraint:
 /// All heap allocations for string buffers (`RawString`, `CString`, `String`) 
-/// are strictly temporary (transient) and guaranteed to be valid ONLY for the duration 
+/// are strictly temporary (transient) and guaranteed to be valid only for the duration 
 /// of the FFI call; When `prepareFFIArgs` storage goes out of scope, Rust automatically 
 /// reclaims all vector allocations. If the C side needs to retain this data beyond 
 /// the function execution, it must make its own deep copy (e.g., via `memcpy` or `strdup`).

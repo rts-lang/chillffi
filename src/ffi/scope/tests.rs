@@ -70,7 +70,7 @@ fn writeMemory() -> ()
 
 /// Checks that [`Scope::allocStruct`] resolves the correct ABI-aware byte
 /// size for a shape mixing a `4-byte` field with an `8-byte` pointer field —
-/// on `x86_64` that's 16 bytes (4 + 4 padding + 8), not the naively summed `12`.
+/// on `x86_64` that's `16 bytes` (4 + 4 padding + 8), not the naively summed `12`.
 #[test]
 fn allocStructResolvesLayoutSize() -> ()
 {
@@ -169,7 +169,7 @@ fn scopeRetention() -> ()
     let libm: Library = scope.load(LibmPath)?;
     let r1: f64 = libm.call("sqrt").arg::<f64>(9.0).result()?;
 
-    // 2. load `libc`, call abs(-7) on the SAME zygote clone.
+    // 2. load `libc`, call abs(-7) on the same zygote clone.
     let libc: Library = scope.load(LibcPath)?;
     let _abs: i32 = libc.call("abs").arg::<i32>(-7).result()?;
 

@@ -280,7 +280,7 @@ unsafe extern "system"
   /// because the parent already went through `CsrpConnectToServer`), the call
   /// becomes a no-op. The whole `CSR` data block must be zeroed first.
   ///
-  /// NOTE on the signature: `ReactOS` documents `ConnectionInfoLength` as a
+  /// Note on the signature: `ReactOS` documents `ConnectionInfoLength` as a
   /// `PULONG` (in-out), but on `Win10 1809+` Microsoft reshaped the API so that
   /// it is a plain `ULONG` value. We follow the Win10/11 shape used by `WINNIE`
   /// (`NDSS'21`, `forklib/fork.cpp`), cross-checked by reverse-engineering
@@ -346,7 +346,7 @@ pub fn waitProcess(pid: low::ProcessId) -> ()
 /// behind `Uuid::new_v4` (`ProcessPrng`) keeps its state there: clones taken
 /// from the same `Main Zygote` then draw the `same` UUIDs, i.e. the same
 /// `ipc-channel` pipe names. Skipping a pid/time dependent amount of output
-/// puts every clone at its own place in the stream (up to 1 MiB, well below a
+/// puts every clone at its own place in the stream (up to `1 MiB`, well below a
 /// millisecond).
 pub fn decorrelateRandom() -> ()
 {
@@ -427,8 +427,10 @@ pub fn cloneProcess() -> Result<CloneResult, i32>
   info.length = size_of::<RtlUserProcessInformation>() as u32;
 
   // No `INHERIT_HANDLES` — keeps `Runtime`↔`Zygote` control pipes intact.
+  //
   // No ``CREATE_SUSPENDED`` — some `Win32`/`CSRSS` init paths (filesystem APIs like `_stat64`)
   // are incomplete when the clone starts suspended and is resumed later;
+  //
   // `ERROR_BROKEN_PIPE` (109) on the data pipe was the symptom.
   let flags: u32 = 0u32;
 
@@ -504,29 +506,35 @@ pub fn closeCloneHandles(result: &CloneResult) -> ()
 // because they never touch `CSR`.
 //
 // Fix (cross-checked against `WINNIE`, `NDSS'21`, `forklib/fork.cpp`):
+//
 //   1. Resolve the address of the `CSR` data block in the healthy zygote,
-//      BEFORE the first clone. The address is cached in a static `OnceLock`;
+//      before the first clone. The address is cached in a static `OnceLock`;
 //      children inherit it through CoW for free.
+//
 //   2. In the clone: zero out the whole block — not just `CsrPortHandle` — so
 //      `CsrInitOnceDone` goes back to 0 and `CsrClientConnectToServer` will run.
 //      Block size is hardcoded (`0x80` bytes, slightly larger than `WINNIE`'s
-//      0x78 to accommodate newer Win11 builds where the layout may have
+//      `0x78` to accommodate newer Win11 builds where the layout may have
 //      grown). Over-zeroing is safe — bytes past the block are `.data` padding.
-//   3. Call `CsrClientConnectToServer` TWICE:
+//
+//   3. Call `CsrClientConnectToServer` twice:
 //        a) `BASESRV`  (`ServerId=1`), `ConnectionInfo` = `&kernelbase!CtrlRoutine`,
 //           `ConnectionInfoLength` = `8`.
 //        b) `USERSRV`  (`ServerId=3`), `ConnectionInfo` = zeroed `0x240-byte` buffer,
 //           `ConnectionInfoLength` = `0x240`.
 //      `ObjectDirectory` must be `\Sessions\{sid}\Windows`, not `\Windows`
 //      (the latter resolves to session 0 = services).
+//
 //   4. Call `RtlRegisterThreadWithCsrss` so the new thread is registered with
 //      the subsystem. Without it, the first `CsrClientCallServer` can AV
 //      because the TID is not in the `CSR_THREAD` table.
 //
 // Block address resolution strategy (two-tier):
-//   - Strategy 1 (`PDB`): `dbghelp!SymFromName`("ntdll!CsrServerApiRoutine").
+//
+//   - Strategy 1 (`PDB`): `dbghelp!SymFromName`(`ntdll!CsrServerApiRoutine`).
 //     Works on `Win10/11 x64` where Microsoft still ships the symbol in the
 //     public `PDB`. Fails on Win11 `ARM64` where the symbol was stripped.
+//
 //   - Strategy 2 (disasm): parse the first 1-2 instructions of the
 //     exported `ntdll!CsrGetProcessId`. This function is just
 //     `return CsrProcessId;` so its first instruction loads the address of
@@ -559,15 +567,15 @@ const CsrBlockSize: usize = 0x80;
 /// `CsrServerApiRoutine` (the block start). Used by Strategy 2 (disasm) to
 /// derive the block base from the address loaded by `CsrGetProcessId`.
 /// Layout (from `WINNIE` `gen_csrss_offsets.py` `.data` dump, `x64`):
-///   `+0x00`  `CsrServerApiRoutine`          (8 bytes)
-///   `+0x08`  `CsrClientProcess`             (1 byte)
-///   `+0x09`  `CsrInitOnceDone`              (1 byte)
-///   `+0x0A`  `padding`                      (6 bytes)
-///   `+0x10`  `CsrPortName`                  (4 bytes)
-///   `+0x14`  `padding`                      (4 bytes)
-///   `+0x18`  `qword_`...                    (8 bytes)
-///   `+0x20`  `CsrProcessId`                 (8 bytes) <-- this
-///   `+0x28`  `CsrReadOnlySharedMemorySize`  (8 bytes)
+///   `+0x00`  `CsrServerApiRoutine`          `8 bytes`
+///   `+0x08`  `CsrClientProcess`             `1 byte`
+///   `+0x09`  `CsrInitOnceDone`              `1 byte`
+///   `+0x0A`  `padding`                      `6 bytes`
+///   `+0x10`  `CsrPortName`                  `4 bytes`
+///   `+0x14`  `padding`                      `4 bytes`
+///   `+0x18`  `qword_`...                    `8 bytes`
+///   `+0x20`  `CsrProcessId`                 `8 bytes` <-- this
+///   `+0x28`  `CsrReadOnlySharedMemorySize`  `8 bytes`
 ///   ...
 const CsrProcessIdOffset: usize = 0x20;
 
@@ -793,10 +801,10 @@ unsafe fn decodeCsrProcessIdLoad(fn_addr: usize) -> Option<usize>
         continue;
       }
 
-      // Only accept unsigned-offset LDR of 32 or 64 bits.
-      //   ldr Wt, [Xn, #imm12] : 0xB9400000 mask 0xFFC00000, scale 4
-      //   ldr Xt, [Xn, #imm12] : 0xF9400000 mask 0xFFC00000, scale 8
-      // ldrb (0x39400000) / ldrh (0x79400000) won't match, so the
+      // Only accept unsigned-offset LDR of `32` or `64 bits`.
+      //   ldr Wt, [Xn, #imm12] : `0xB9400000` mask `0xFFC00000`, scale 4
+      //   ldr Xt, [Xn, #imm12] : `0xF9400000` mask `0xFFC00000`, scale 8
+      // ldrb (`0x39400000`) / ldrh (`0x79400000`) won't match, so the
       // flag-byte load in the prologue is naturally skipped.
       let scale: usize = match l & 0xFFC00000 {
         0xB9400000 => 4usize,
@@ -912,7 +920,7 @@ pub fn reconnectCsr() -> bool
       .collect();
 
   // Step 3a: connect to `BASESRV` (`ServerId=1`). `ConnectionInfo` is the address
-  // of `kernelbase!CtrlRoutine` (8 bytes on `x64`) — passed verbatim, no capture
+  // of `kernelbase!CtrlRoutine` (`8 bytes` on `x64`) — passed verbatim, no capture
   // buffer.
   let mut baseSrvInfo: *mut c_void = block.ctrlRoutine as *mut c_void;
   let mut calledFromServer: u8 = 0;

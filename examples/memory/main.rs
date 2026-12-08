@@ -156,7 +156,7 @@ fn cAllocationWeFree() -> ()
     }
 
     // Borrow the bytes without taking ownership of the allocation.
-    let bytes: Vec<u8> = Scope::readMemory(ptr, 10)?; // `owned by C` is 10 bytes + NUL
+    let bytes: Vec<u8> = Scope::readMemory(ptr, 10)?; // `owned by C` is `10 bytes` + NUL
     assert_eq!(&bytes[..10], b"owned by C");
 
     // Optional mutation through the same channel.

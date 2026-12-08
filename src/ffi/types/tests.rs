@@ -293,7 +293,7 @@ fn byValueStructArgAndResult() -> ()
   assert_eq!((x, y), (11, 22));
 }
 
-/// Checks a by-value struct larger than 16 bytes.
+/// Checks a by-value struct larger than `16 bytes`.
 ///
 /// On `x86_64 SysV` such aggregates are passed via memory / the stack rather
 /// than registers; `libffi` selects the correct ABI path from the `CIF` type.

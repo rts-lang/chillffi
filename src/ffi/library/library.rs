@@ -296,8 +296,8 @@ impl<'a, 'g> CallBuilder<'a, 'g>
   #[inline]
   pub const fn variadic(self) -> VariadicCallBuilder<'a, 'g>
   {
-    // The current argument count IS the number of fixed arguments —
-    // this is exactly why variadic() consumes self: the boundary is frozen here.
+    // The current argument count is the number of fixed arguments —
+    // this is exactly why `variadic()` consumes self: the boundary is frozen here.
     let fixedArgsCount: usize = self.args.len();
     VariadicCallBuilder { base: self, fixedArgsCount }
   }

@@ -221,9 +221,9 @@ impl<'g> Scope<'g>
   /// Allocates `length` bytes in the clone's heap with the specified `alignment`.
   ///
   /// Uses `posix_memalign` under the hood, so `alignment` must be a power of 2
-  /// and at least the size of a `void*` (typically 8 bytes on 64-bit systems).
+  /// and at least the size of a `void*` (typically `8 bytes` on `64-bit` systems).
   ///
-  /// This is essential for SIMD types like `__m128` that require 16/32/64-byte alignment,
+  /// This is essential for SIMD types like `__m128` that require `16/32/64-byte` alignment,
   /// which regular `malloc` (and therefore `alloc`) does not guarantee.
   pub fn allocAligned(&self, length: usize, alignment: usize) -> Result<AllocatedMemory<'g>, FFIError>
   {

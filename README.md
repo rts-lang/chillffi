@@ -79,7 +79,7 @@ For details on build flags, see [CONTRIBUTING.md](CONTRIBUTING.md#-build-flags).
 > **Supported architectures only:** `x86_64` and `aarch64` on the platforms above.
 > Other architectures (e.g. `x86`, `arm`, `riscv64`, …) are not supported.
 >
-> 32-bit is not supported because the framework targets only 64-bit and
+> `32-bit` is not supported because the framework targets only `64-bit` and
 > modern architectures — they can be checked and are used more widely.
 >
 > All because verification is done through GitHub CI, and there are no other platforms there.

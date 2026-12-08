@@ -39,7 +39,7 @@ impl Clock
   }
 }
 
-/// Plain 16-byte POD used only for the write/read roundtrip below — not
+/// Plain `16-byte` POD used only for the write/read roundtrip below — not
 /// tied to any OS layout.
 #[repr(C)]
 #[derive(Copy, Clone, Pod, Zeroable, Debug, PartialEq)]

@@ -19,7 +19,7 @@ impl ErasedCallable
   /// into the erased, dispatcher-facing callable.
   ///
   /// This is the only constructor [`ErasedCallable`] needs: a bit-copied
-  /// native closure is just ``some [`State`] plus a way to call it``, exactly
+  /// native closure is just some [`State`] plus a way to call it, exactly
   /// like any other [`State`] the macro could hand in, so there is no
   /// separate closure-specific path to maintain.
   pub fn fromStateAndFn<State: Send + 'static, Output: FfiPrimitive + 'static>(

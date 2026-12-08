@@ -157,7 +157,7 @@ mod windows
   #[allow(dead_code)]
   pub const LibmPath: &str = "ucrtbase.dll";
 
-  // struct `_stat64`, 56 bytes; `st_size` at offset 24.
+  // struct `_stat64`, `56 bytes`; `st_size` at offset 24.
   #[allow(dead_code)]
   pub const StatSize: usize = 56;
   #[allow(dead_code)]

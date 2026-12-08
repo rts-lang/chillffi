@@ -228,7 +228,7 @@ fn variadicSprintf() -> ()
 
     assert_eq!(written, 15, "sprintf should report 15 written chars");
 
-    // mem.read() returns the whole allocation (64 bytes), including
+    // mem.read() returns the whole allocation (`64 bytes`), including
     // uninitialized junk after the trailing NUL. Use sprintf's return
     // value as the exact length of the formatted C string.
     let bytes: Vec<u8> = mem.read()?;
