@@ -10,7 +10,7 @@ use crate::ffi::types::primitive::{Callback, Pointer};
 use crate::platform::LibcPath;
 // ===============================================================================================
 
-/// Baseline: a closure with `no` captures at all round-trips through a
+/// Baseline: a closure with no captures at all round-trips through a
 /// real registration, over real `IPC`, into a real clone, and back — the
 /// degenerate (zero-sized) case of the bit-copy mechanism, exercised the
 /// same way a real caller would use it.

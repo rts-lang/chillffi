@@ -25,7 +25,7 @@ use crate::ffi::types::primitive::Primitive;
 /// Inside this crate it has exactly one instantiation that matters:
 /// `Callable<CallbackArgs, Value>` — the fully dynamic form the clone's
 /// dispatcher holds. Macro-generated code never implements it directly: the
-/// expansion runs in `foreign` crates where `Value` (`pub(crate)`) cannot
+/// expansion runs in foreign crates where `Value` (`pub(crate)`) cannot
 /// even be named; the bridge from the typed macro-generated entry point to
 /// this dynamic form is [`ErasedCallable`] + `StateFnAdapter`.
 pub trait Callable<Args, Output>: Send
@@ -41,7 +41,7 @@ pub trait Callable<Args, Output>: Send
 /// requires no startup registration of any kind in that process.
 ///
 /// Not generic over `Args`/`Output` any more: the fn pointer it transmutes
-/// to is generated in a foreign crate and must have a `nameable` signature,
+/// to is generated in a foreign crate and must have a nameable signature,
 /// so the erased [`ErasedCallable`] is the return type.
 pub fn decode(bytes: &[u8]) -> Result<ErasedCallable, CallError>
 {
@@ -71,7 +71,7 @@ pub fn decode(bytes: &[u8]) -> Result<ErasedCallable, CallError>
 ///
 /// `macro_rules!` can't express `$scope: Scope<'g>` directly — `$scope:expr`
 /// is a token substitution, not a generic parameter, so an unconstrained
-/// `$scope.callback(...)` method call would accept `any` type with a
+/// `$scope.callback(...)` method call would accept any type with a
 /// same-shaped method, checked only after expansion. Routing the call
 /// through this sealed trait instead makes the macro require the bound
 /// explicitly: `IsScope` can only be implemented inside this crate (via the
@@ -139,7 +139,7 @@ macro_rules! callback
   // other than the immediate `Scope`, or to exercise `decode`'s own
   // tag-verification directly). The `$scope` form above is just this plus
   // registration; both compute the site tag identically because both do it
-  // from `this exact` expansion, not a shared/relayed one.
+  // from this exact expansion, not a shared/relayed one.
   (@sendable |$($argName:ident : $argTy:ty),* $(,)?| -> $retTy:ty $body:block) =>
   {
     {

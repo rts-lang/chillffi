@@ -315,7 +315,7 @@ impl<'g> Scope<'g>
   // ===============================================================================================
 
   /// Calls a raw function pointer directly — no `dlopen`/`dlsym`, the address
-  /// is already known. Typical source: a pointer `returned` by a previous
+  /// is already known. Typical source: a pointer returned by a previous
   /// call (C ABI functions returning function pointers exist — e.g. `libc`'s
   /// `signal()` both takes and returns one), or read out of a dispatch table
   /// via `readMemory`.
@@ -442,7 +442,7 @@ impl<'g> Drop for Scope<'g>
 ///   [`AllocatedMemory<'g>`] and [`Library<'g>`].
 ///
 /// On drop: the zygote is killed, the guard is released, and any
-/// [`AllocatedMemory<'g>`] / [`Library<'g>`] still alive is `not` freed
+/// [`AllocatedMemory<'g>`] / [`Library<'g>`] still alive is not freed
 /// automatically (their own `Drop` runs only while `'g` is still valid — by
 /// construction it has been, because we are now at the end of the borrow).
 ///

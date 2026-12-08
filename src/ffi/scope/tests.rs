@@ -192,7 +192,7 @@ fn scopeRetention() -> ()
 
 /// Below `sizeof(void*)` (`8` on `x86_64`), an odd alignment is silently
 /// bumped up to the minimum rather than rejected — so this must pick an
-/// alignment `above` that floor to actually exercise the `not a power of 2`
+/// alignment above that floor to actually exercise the `not a power of 2`
 /// rejection in `AllocAligned`'s handler.
 #[test]
 fn allocAlignedRejectsNonPowerOfTwoAlignment() -> ()
@@ -231,7 +231,7 @@ fn noErrnoOverridesScopeDefault() -> ()
 // ===============================================================================================
 
 /// `Scope::load` resolves scope search paths before falling back to the
-/// global ones. Two directories hold a file with the `same` name — the
+/// global ones. Two directories hold a file with the same name — the
 /// global one holds garbage bytes, the scope one holds a real, valid
 /// `.so` (reused from the `paths` example, built by `build.rs`). If the
 /// global path won instead, the load below would fail with

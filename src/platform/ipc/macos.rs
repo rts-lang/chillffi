@@ -3,13 +3,13 @@
 //! Uses `ipc-channel` for both planes (Mach ports under the hood — direct
 //! `SCM_RIGHTS` would be racy under Darwin's process-port inheritance).
 //!
-//! - **Control plane** (Runtime ↔ `Main Zygote`): one `IpcOneShotServer` set up
-//!   in the Runtime; `Main Zygote` connects with `IpcSender::connect(name)`,
+//! - **Control plane** (Runtime ↔ `Main zygote`): one `IpcOneShotServer` set up
+//!   in the Runtime; `Main zygote` connects with `IpcSender::connect(name)`,
 //!   hands over its own `IpcSender<ZygoteCommand>` + `IpcReceiver<ZygoteReply>`,
 //!   and the one-shot is dropped.
 //!
 //! - **Data plane** (Runtime ↔ Clone): per-clone `IpcOneShotServer` opened by
-//!   `Main Zygote` just before `libc::fork()`; the clone creates a fresh
+//!   `Main zygote` just before `libc::fork()`; the clone creates a fresh
 //!   `ipc::channel()` pair, sends the Runtime-facing ends back through the
 //!   one-shot, keeps the opposite ends, and enters the request loop.
 // =================================================================================================
@@ -34,15 +34,15 @@ const BackendName: &str = "macos-ipc-channel";
 
 // =================================================================================================
 
-/// Commands Runtime → `Main Zygote`.
+/// Commands Runtime → `Main zygote`.
 #[derive(Serialize, Deserialize)]
 pub enum ZygoteCommand
 {
-  /// Ask `Main Zygote` to `fork` a clone and return `IPC` endpoints to it.
+  /// Ask `Main zygote` to `fork` a clone and return `IPC` endpoints to it.
   SpawnClone
 }
 
-/// Replies `Main Zygote` → Runtime.
+/// Replies `Main zygote` → Runtime.
 ///
 /// `IpcSender` / `IpcReceiver` are transferable over `ipc-channel` themselves
 /// (no manual `sendmsg` / `SCM_RIGHTS`).
@@ -56,7 +56,7 @@ pub enum ZygoteReply
     responseRx: IpcReceiver<FFIResponse>
   },
   
-  /// `ipc::channel()` or `fork()` failed inside `Main Zygote`.
+  /// `ipc::channel()` or `fork()` failed inside `Main zygote`.
   SpawnFailed
 }
 
@@ -64,21 +64,21 @@ pub enum ZygoteReply
 #[derive(Serialize, Deserialize)]
 struct BootstrapToRuntime
 {
-  /// Runtime → `Main Zygote` commands.
+  /// Runtime → `Main zygote` commands.
   commandTx: IpcSender<ZygoteCommand>,
 
-  /// `Main Zygote` → Runtime replies.
+  /// `Main zygote` → Runtime replies.
   replyRx: IpcReceiver<ZygoteReply>
 }
 
-/// First message from a freshly forked clone → `Main Zygote`.
+/// First message from a freshly forked clone → `Main zygote`.
 #[derive(Serialize, Deserialize)]
 struct CloneBootstrap
 {
-  /// Runtime → Clone requests (sent back to `Main Zygote`).
+  /// Runtime → Clone requests (sent back to `Main zygote`).
   requestTx: IpcSender<FFIRequest>,
 
-  /// Clone → Runtime responses (sent back to `Main Zygote`).
+  /// Clone → Runtime responses (sent back to `Main zygote`).
   responseRx: IpcReceiver<FFIResponse>
 }
 
@@ -87,16 +87,16 @@ struct CloneBootstrap
 /// macOS Transport: `ipc-channel`.
 pub struct Transport;
 
-/// Runtime-side handle to the `Main Zygote`.
+/// Runtime-side handle to the `Main zygote`.
 pub struct ZygoteHandle
 {
   /// Common handle (process handle + `Drop`).
   pub base: ZygoteHandleBase,
   
-  /// Runtime → `Main Zygote` commands.
+  /// Runtime → `Main zygote` commands.
   pub commandTx: IpcSender<ZygoteCommand>,
   
-  /// `Main Zygote` → Runtime replies.
+  /// `Main zygote` → Runtime replies.
   pub replyRx: IpcReceiver<ZygoteReply>
 }
 
@@ -151,7 +151,7 @@ impl TransportTrait for Transport
     BackendName
   }
 
-  /// Spawns the `Main Zygote` and bootstraps the control channel.
+  /// Spawns the `Main zygote` and bootstraps the control channel.
   fn spawnZygote() -> io::Result<Self::ZygoteHandle>
   {
     let (server, serverName): (
@@ -183,7 +183,7 @@ impl TransportTrait for Transport
     })
   }
 
-  /// Runtime asks `Main Zygote` to `fork` a clone.
+  /// Runtime asks `Main zygote` to `fork` a clone.
   fn sendSpawnClone(handle: &Self::ZygoteHandle) -> io::Result<Self::Bootstrap>
   {
     handle
@@ -216,13 +216,13 @@ impl TransportTrait for Transport
     }
   }
 
-  /// PID stored in the bootstrap message.
+  /// `PID` stored in the bootstrap message.
   fn bootstrapPid(bootstrap: &Self::Bootstrap) -> u32
   {
     bootstrap.pid
   }
 
-  /// Enters the `Main Zygote` command loop.
+  /// Enters the `Main zygote` command loop.
   ///
   /// `flag`: the `IpcOneShotServer` name passed as `argv[2]`.
   fn zygoteControlLoop(flag: Option<String>) -> !
@@ -322,7 +322,7 @@ fn zygoteLoop(serverName: String) -> !
   low::ignoreChildExits();
 
   // Control channels: Runtime holds `commandTx` + `replyRx`;
-  // `Main Zygote` holds `commandRx` + `replyTx`.
+  // `Main zygote` holds `commandRx` + `replyTx`.
   let (commandTx, commandRx): (
     IpcSender<ZygoteCommand>,
     IpcReceiver<ZygoteCommand>

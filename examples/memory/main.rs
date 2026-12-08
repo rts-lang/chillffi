@@ -24,13 +24,13 @@ use chillffi::ffi::types::primitive::Pointer;
 ///    we release through the same underlying allocator. `libc.call("free")` is an
 ///    equivalent fallback when the pointer came from the same `CRT`.
 /// 
-/// 4. **C owns the full lifecycle** — C allocates `and` frees inside its own code.
+/// 4. **C owns the full lifecycle** — C allocates and frees inside its own code.
 ///    No pointer escapes; Rust never calls `Scope::free` or `free`. See `owned.c`.
 ///
 /// C's allocator is not wrapped in RAII on purpose: only C knows the true
 /// allocation shape. `chillffi` refuses to pretend it owns what it did not create.
 ///
-/// When C `does` return an opaque multi-buffer object that only its destroy API
+/// When C does return an opaque multi-buffer object that only its destroy API
 /// can release, that is still `C owns cleanup` — see `examples/dynamicStruct`
 /// (`process` / `freeData`). The difference from case 4 here is that a destroy
 /// call is still required from Rust; the free itself stays on the C side.
@@ -50,7 +50,7 @@ fn main() -> ()
 /// duration of the call. After the call returns the temporary buffer in the
 /// clone is gone — storing that pointer inside C would be a use-after-free.
 ///
-/// Safe pattern: pass data C only `reads` during the call (`strlen`, `atoi`, …).
+/// Safe pattern: pass data C only reads during the call (`strlen`, `atoi`, …).
 /// Unsafe pattern: pass a pointer that C keeps for later (globals, callback tables).
 fn rustOwnedInput() -> ()
 {
@@ -71,11 +71,11 @@ fn rustOwnedInput() -> ()
 
 /// 2. `chillffi` allocation (`AllocatedMemory`).
 ///
-/// `scope.alloc` asks the clone to `malloc` on `its` heap and wraps the address
+/// `scope.alloc` asks the clone to `malloc` on its heap and wraps the address
 /// in `AllocatedMemory<'g>`. The lifetime `'g` is the `ffi!` block: the value
 /// cannot escape, and `Drop` sends `Free` automatically.
 ///
-/// Use this when `we` need a buffer that C will write into (out-params, structs
+/// Use this when we need a buffer that C will write into (out-params, structs
 /// filled by the callee) or that we will pass to several calls inside the same
 /// scope. We own the region; C only borrows the pointer for the duration of
 /// each call.
@@ -186,7 +186,7 @@ fn cAllocationWeFree() -> ()
 
 /// 4. C owns the full lifecycle (`owned.c`).
 ///
-/// C allocates, uses, and frees `inside` the call. No pointer is returned to
+/// C allocates, uses, and frees inside the call. No pointer is returned to
 /// Rust, so there is nothing to `Scope::free` or `free`. This is the cleanest
 /// form of `C manages its own memory`: ownership never crosses the FFI boundary.
 ///
@@ -195,7 +195,7 @@ fn cAllocationWeFree() -> ()
 /// int measureOwnedCopy(char*);  // malloc copy → strlen → free → return len
 /// ```
 ///
-/// Contrast with `examples/dynamicStruct`: there C `returns` an opaque object
+/// Contrast with `examples/dynamicStruct`: there C returns an opaque object
 /// and Rust must later call `freeData` — still C's free logic, but a destroy
 /// call is part of the public API. Here even that call is unnecessary.
 fn cOwnsFullLifecycle() -> ()

@@ -8,8 +8,8 @@
 #endif
 
 // C owns the full allocation lifecycle. The buffer never escapes to the
-// caller — Rust receives only a computed result and must not call free
-// `Scope::free` on anything from these functions.
+// caller — Rust receives only a computed result and must not call
+// `free` / `Scope::free` on anything from these functions.
 
 // =====================================================================================================================
 
@@ -28,7 +28,7 @@ ChillffiExport int processOwned(void)
   return sum;
 }
 
-// Takes a Rust/IPC string, makes an internal copy, measures it, frees the
+// Takes a Rust/`IPC` string, makes an internal copy, measures it, frees the
 // copy before return. Again nothing for the caller to release.
 ChillffiExport int measureOwnedCopy(const char *s)
 {

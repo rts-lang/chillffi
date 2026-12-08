@@ -1,7 +1,7 @@
 //! Windows low layer for zygote clones.
 //!
 //! `RtlCloneUserProcess` does CoW cloning: the clone gets a copy of the memory
-//! of `Main Zygote` and an `empty` handle table. Everything the clone needs from
+//! of `Main zygote` and an empty handle table. Everything the clone needs from
 //! the OS (`CSRSS` connection, `IPC` channels) is therefore created again inside
 //! it — see `reconnectCsr` here and `cloneBootstrapLoop` in `ipc::windows`.
 // =================================================================================================
@@ -340,11 +340,11 @@ pub fn waitProcess(pid: low::ProcessId) -> ()
   unsafe{ CloseHandle(process) };
 }
 
-/// Makes the RNG stream of a fresh clone differ from those of its siblings.
+/// Makes the `RNG` stream of a fresh clone differ from those of its siblings.
 ///
-/// A clone starts with a copy of the memory of `Main Zygote`, and the RNG
+/// A clone starts with a copy of the memory of `Main zygote`, and the `RNG`
 /// behind `Uuid::new_v4` (`ProcessPrng`) keeps its state there: clones taken
-/// from the same `Main Zygote` then draw the `same` UUIDs, i.e. the same
+/// from the same `Main zygote` then draw the same UUIDs, i.e. the same
 /// `ipc-channel` pipe names. Skipping a pid/time dependent amount of output
 /// puts every clone at its own place in the stream (up to `1 MiB`, well below a
 /// millisecond).
@@ -428,7 +428,7 @@ pub fn cloneProcess() -> Result<CloneResult, i32>
 
   // No `INHERIT_HANDLES` — keeps `Runtime`↔`Zygote` control pipes intact.
   //
-  // No ``CREATE_SUSPENDED`` — some `Win32`/`CSRSS` init paths (filesystem APIs like `_stat64`)
+  // No `CREATE_SUSPENDED` — some `Win32`/`CSRSS` init paths (filesystem APIs like `_stat64`)
   // are incomplete when the clone starts suspended and is resumed later;
   //
   // `ERROR_BROKEN_PIPE` (109) on the data pipe was the symptom.
@@ -458,7 +458,7 @@ pub fn cloneProcess() -> Result<CloneResult, i32>
   })
 }
 
-/// Process handles of the most recent clones, kept open by `Main Zygote`.
+/// Process handles of the most recent clones, kept open by `Main zygote`.
 ///
 /// A process object lives exactly as long as somebody holds a handle to it.
 /// Without this, a clone that dies right after `RtlCloneUserProcess` is gone
@@ -467,10 +467,10 @@ pub fn cloneProcess() -> Result<CloneResult, i32>
 /// Handles are stored as `usize`: a raw pointer is not `Send`.
 static RecentCloneProcesses: Mutex<Vec<usize>> = Mutex::new(Vec::new());
 
-/// How many clone process handles `Main Zygote` keeps.
+/// How many clone process handles `Main zygote` keeps.
 const RecentCloneProcessesLimit: usize = 256;
 
-/// Called by `Main Zygote` after a successful `cloneProcess()`.
+/// Called by `Main zygote` after a successful `cloneProcess()`.
 ///
 /// The thread handle is closed at once; the process handle is kept (see
 /// [`RecentCloneProcesses`]) and only the oldest one is closed to make room.
@@ -600,7 +600,7 @@ struct CsrDataBlock
 static CsrDataBlockAddress: std::sync::OnceLock<Option<CsrDataBlock>> =
   std::sync::OnceLock::new();
 
-/// Look up a single symbol in the current process via ``dbghelp``. Tries
+/// Look up a single symbol in the current process via `dbghelp`. Tries
 /// several decorations because different `PDB` builds expose symbols under
 /// slightly different names (with or without the `module!` prefix, with or
 /// without a leading underscore for `x86`-decorated globals).

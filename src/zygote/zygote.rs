@@ -1,10 +1,10 @@
 //! Zygote process orchestration.
 //!
 //! Platform-neutral glue over [`ipc::Transport`]:
-//! 1. spawns the `Main Zygote` ([`initZygote`]),
+//! 1. spawns the `Main zygote` ([`initZygote`]),
 //! 2. on entry into the zygote process — enters the platform's control
 //!    loop ([`runAsZygoteNamed`]),
-//! 3. supervises the `Main Zygote` from a separate thread
+//! 3. supervises the `Main zygote` from a separate thread
 //!    ([`supervisorLoop`]),
 //! 4. hands out clone handles to callers via [`ClonedZygote::getMeClone`].
 //!
@@ -64,33 +64,33 @@ use crate::platform::ipc::windows::CloneFlag;
 
 // =================================================================================================
 
-/// Runtime-side handle to the `Main Zygote`.
+/// Runtime-side handle to the `Main zygote`.
 /// 
 /// Wraps the platform-specific handle (which already owns 
 /// the child process — its `Drop` calls `process.kill()`).
 pub struct ZygoteHandle
 {
-  /// Platform-specific handle to the `Main Zygote`.
+  /// Platform-specific handle to the `Main zygote`.
   pub inner: ipc::ZygoteHandle
 }
 
 impl ZygoteHandle
 {
-  /// PID of the `Main Zygote` (used by the supervisor).
+  /// `PID` of the `Main zygote` (used by the supervisor).
   pub fn pid(&self) -> u32
   {
     self.inner.base.process.id()
   }
 }
 
-/// Custom command used to launch the `Main Zygote`.
+/// Custom command used to launch the `Main zygote`.
 /// 
 /// The bootstrap server name is appended as the last argument.
 pub static ZygoteLaunch: OnceLock<(std::ffi::OsString, Vec<std::ffi::OsString>)> = OnceLock::new();
 
-/// Allows you to start the `Main Zygote` with your own command.
+/// Allows you to start the `Main zygote` with your own command.
 ///
-/// Needed when you create the `Main Zygote` yourself — without the
+/// Needed when you create the `Main zygote` yourself — without the
 /// `autoInit` feature there is no `#[ctor]` to do it. The command is
 /// recorded, not run: the bootstrap server name is appended as its last
 /// argument. Call it before [`initZygote`]; returns `false` if the command
@@ -100,7 +100,7 @@ pub fn setZygoteCommand(program: std::ffi::OsString, args: Vec<std::ffi::OsStrin
   ZygoteLaunch.set((program, args)).is_ok()
 }
 
-/// Builds the launch `Command` of the `Main Zygote`: either the custom host
+/// Builds the launch `Command` of the `Main zygote`: either the custom host
 /// command ([`ZygoteLaunch`]) or the fallback `re-exec` of the current
 /// executable with [`ZygoteFlag`].
 ///
@@ -136,7 +136,7 @@ pub static ZygoteState: OnceLock<Mutex<ZygoteHandle>> = OnceLock::new();
 /// RAII handle for a separate zygote clone process.
 pub struct ClonedZygote
 {
-  /// Process PID.
+  /// Process `PID`.
   pub pid: u32,
 
   /// Platform-specific Runtime-side data endpoint.
@@ -145,9 +145,9 @@ pub struct ClonedZygote
 
 impl ClonedZygote
 {
-  /// Requests a clone from the `Main Zygote` and returns its RAII handle.
+  /// Requests a clone from the `Main zygote` and returns its RAII handle.
   /// 
-  /// Does not create the `Main Zygote`: if it does not exist yet, the call
+  /// Does not create the `Main zygote`: if it does not exist yet, the call
   /// fails — see [`initZygote`].
   pub fn getMeClone() -> Result<Self, FFIError>
   {
@@ -245,13 +245,13 @@ impl Drop for ZygoteGuard
 
 // =================================================================================================
 
-/// Entry of the `Main Zygote` when the bootstrap name is passed explicitly (`cdylib` hosts).
+/// Entry of the `Main zygote` when the bootstrap name is passed explicitly (`cdylib` hosts).
 pub fn runAsZygoteNamed(serverName: String) -> !
 {
   <ipc::Transport as TransportTrait>::zygoteControlLoop(Some(serverName))
 }
 
-/// Creates the `Main Zygote`: spawns it and starts the supervisor.
+/// Creates the `Main zygote`: spawns it and starts the supervisor.
 ///
 /// With the `autoInit` feature the `#[ctor]` entrypoint calls it before
 /// `main()`.
@@ -387,7 +387,7 @@ fn supervisorLoop() -> ()
   }
 }
 
-/// Re-spawns the `Main Zygote` without re-initializing the [`ZygoteState`]
+/// Re-spawns the `Main zygote` without re-initializing the [`ZygoteState`]
 /// (used by the supervisor after a crash).
 fn initZygoteInner() -> io::Result<ZygoteHandle>
 {

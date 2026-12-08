@@ -11,7 +11,7 @@ pub fn moduleBase() -> usize
   low::moduleBase()
 }
 
-/// Turns an absolute function pointer (in `this` process) into an `offset`.
+/// Turns an absolute function pointer (in this process) into an `offset`.
 pub fn relativeOffsetOf(absoluteAddr: usize) -> usize
 {
   absoluteAddr.wrapping_sub(moduleBase())

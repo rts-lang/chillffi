@@ -256,7 +256,7 @@ impl<'a, 'g> CallBuilder<'a, 'g>
     self
   }
 
-  /// Forces `errno` capture `off` for this call, overriding a scope/global
+  /// Forces `errno` capture off for this call, overriding a scope/global
   /// default that would otherwise have enabled it.
   #[inline]
   pub const fn noErrno(mut self) -> Self
@@ -266,8 +266,8 @@ impl<'a, 'g> CallBuilder<'a, 'g>
   }
 
   /// Switches the chain into variadic mode — the exact analogue of C's `...`:
-  /// every argument added `before` this call is a fixed argument, everything
-  /// added `after` is variadic. Returns a [`VariadicCallBuilder`], so the
+  /// every argument added before this call is a fixed argument, everything
+  /// added after is variadic. Returns a [`VariadicCallBuilder`], so the
   /// fixed/variadic boundary is enforced by the type system: the compiler
   /// rejects adding fixed arguments after the variadic part has begun, and
   /// calling `.variadic()` twice on the same chain.
@@ -383,7 +383,7 @@ impl<'a, 'g> VariadicCallBuilder<'a, 'g>
     self
   }
 
-  /// Forces `errno` capture `off` for this call, overriding a scope/global
+  /// Forces `errno` capture off for this call, overriding a scope/global
   /// default that would otherwise have enabled it.
   #[inline]
   pub const fn noErrno(mut self) -> Self
