@@ -160,9 +160,8 @@ impl TransportTrait for Transport
     ) = IpcOneShotServer::new().map_err(io::Error::other)?;
 
     //
-    let mut command: Command = crate::zygote::zygoteCommand()?;
+    let mut command: Command = crate::zygote::zygoteCommand(&serverName)?;
     let process: Child = command
-      .arg(&serverName)
       .stdin(Stdio::null())
       .stdout(Stdio::inherit())
       .stderr(Stdio::inherit())
@@ -224,21 +223,21 @@ impl TransportTrait for Transport
 
   /// Enters the `Main zygote` command loop.
   ///
-  /// `flag`: the `IpcOneShotServer` name passed as `argv[2]`.
-  fn zygoteControlLoop(flag: Option<String>) -> !
+  /// `serverName`: the `IpcOneShotServer` name from the env marker.
+  fn zygoteControlLoop(serverName: Option<String>) -> !
   {
     let serverName: String =
-      flag.expect("macos::zygoteControlLoop: missing IpcOneShotServer name");
+      serverName.expect("macos::zygoteControlLoop: missing IpcOneShotServer name");
     zygoteLoop(serverName)
   }
 
   /// In a freshly cloned process: prepares the data endpoint. Dispatched
   /// through the trait, so `clippy` sees it as `never used` — silenced here.
   #[allow(dead_code)]
-  fn cloneEnter(flag: Option<String>) -> io::Result<(Self::CloneSide, Self::Bootstrap)>
+  fn cloneEnter(serverName: Option<String>) -> io::Result<(Self::CloneSide, Self::Bootstrap)>
   {
     let serverName: String =
-      flag.expect("macos::cloneEnter: missing IpcOneShotServer name");
+      serverName.expect("macos::cloneEnter: missing IpcOneShotServer name");
     cloneBootstrapLoop(serverName)
   }
 
@@ -375,6 +374,7 @@ fn zygoteLoop(serverName: String) -> !
         let spawned: Option<u32> = match unsafe{ libc::fork() } {
           -1 => None,
           0 => {
+            crate::zygote::dropZygoteMarker();
             std::mem::forget(cloneServer);
             std::mem::forget(commandRx);
             std::mem::forget(replyTx);

@@ -48,9 +48,12 @@ pub type Bootstrap = WindowsBootstrap;
 
 // =================================================================================================
 
-/// Hidden startup flag: if it is the first argument —
-/// this is not the runtime, but the zygote process.
-pub const ZygoteFlag: &str = "__zygote";
+/// Env marker set by the core on the `Main zygote` process.
+///
+/// Its value is the name of the `bootstrap` server the zygote connects to.
+/// Only a marked process enters the `zygote` role: the arguments of the host
+/// are not inspected at all.
+pub const ZygoteEnv: &str = "ChillffiZygote";
 
 // =================================================================================================
 
@@ -218,20 +221,20 @@ pub trait Transport: 'static
   /// Enters the `Main zygote` command loop. Called inside the freshly-spawned
   /// `Main zygote` (before any clone exists). Never returns.
   ///
-  /// `flag`: optional extra CLI argument used by some backends to `bootstrap`
-  /// the control channel (e.g. an `IpcOneShotServer` name on Windows/macOS).
-  fn zygoteControlLoop(flag: Option<String>) -> !;
+  /// `serverName`: the `IpcOneShotServer` name the `Main zygote` connects
+  /// back to — it comes from the env marker the core sets on the child.
+  fn zygoteControlLoop(serverName: Option<String>) -> !;
 
   /// In a freshly cloned process: prepares the data endpoint and returns the
   /// `bootstrap` to be forwarded through the control channel.
   ///
-  /// `flag`: the CLI argument the clone was launched with (matches
-  /// [`zygoteControlLoop`](Transport::zygoteControlLoop)'s argument).
+  /// `serverName`: the `IpcOneShotServer` name the clone connects to — the
+  /// `Main zygote` hands it over to the clone.
   ///
   /// Optional: backends whose clones inherit their endpoints from the
   /// `fork` have nothing to prepare and keep this default.
   #[allow(dead_code)]
-  fn cloneEnter(_flag: Option<String>) -> io::Result<(Self::CloneSide, Self::Bootstrap)>
+  fn cloneEnter(_serverName: Option<String>) -> io::Result<(Self::CloneSide, Self::Bootstrap)>
   {
     Err(io::Error::new(
       io::ErrorKind::Unsupported,

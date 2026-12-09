@@ -157,9 +157,8 @@ impl TransportTrait for Transport
     ) = IpcOneShotServer::new().map_err(io::Error::other)?;
 
     //
-    let mut command: Command = crate::zygote::zygoteCommand()?;
+    let mut command: Command = crate::zygote::zygoteCommand(&serverName)?;
     let process: Child = command
-      .arg(&serverName)
       .stdin(Stdio::null())
       .stdout(Stdio::inherit())
       .stderr(Stdio::inherit())
@@ -222,15 +221,15 @@ impl TransportTrait for Transport
   /// Enters the `Main zygote` command loop. Called inside the freshly spawned
   /// Zygote (before any clone exists). Never returns.
   ///
-  /// `flag`: the `IpcOneShotServer` name passed as `argv[2]`.
+  /// `serverName`: the `IpcOneShotServer` name from the env marker.
   ///
   /// There is no `cloneEnter` on Linux: `fork()` hands the clone its ends of
   /// the data-plane channels as ordinary variables, and the child runs the
   /// request loop right in [`zygoteLoop`].
-  fn zygoteControlLoop(flag: Option<String>) -> !
+  fn zygoteControlLoop(serverName: Option<String>) -> !
   {
     let serverName: String =
-      flag.expect("linux::zygoteControlLoop: missing IpcOneShotServer name");
+      serverName.expect("linux::zygoteControlLoop: missing IpcOneShotServer name");
     zygoteLoop(serverName)
   }
 
@@ -390,11 +389,15 @@ fn zygoteLoop(serverName: String) -> !
             let _ = replyTx.send(ZygoteReply::SpawnFailed);
           }
           0 =>
-          { // `Zygote clone`: close the `Runtime` ends of the data plane and our
+          { // `Zygote clone`: drop the env marker, so the processes it spawns
+            // do not inherit it, then close the `Runtime` ends of the data
+            // plane and our
             // (inherited) control plane, and enter the loop. The control
             // plane is parent-only; clones don't speak it. Closing our
             // copies also lets the `Runtime` see `EOF` if `Main zygote` 
             // dies while clones are alive.
+            crate::zygote::dropZygoteMarker();
+
             drop(requestTx);
             drop(responseRx);
             drop(commandRx);

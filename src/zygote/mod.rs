@@ -12,6 +12,8 @@ pub use zygote::
   //
   zygoteCommand
 };
+
+pub use zygote::dropZygoteMarker;
 // =================================================================================================
 #[cfg(all(test, feature = "autoInit"))]
 mod tests;

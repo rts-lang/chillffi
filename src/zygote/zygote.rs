@@ -13,7 +13,7 @@
 use crate::platform::ipc::{FFIRequest, FFIResponse};
 use crate::ffi::errors::FFIError;
 use crate::platform::ipc::{RuntimeSide as RuntimeSideTrait, Transport as TransportTrait};
-use crate::platform::ipc::ZygoteFlag;
+use crate::platform::ipc::ZygoteEnv;
 use crate::platform::low;
 use parking_lot::{Mutex, MutexGuard};
 use std::cell::RefCell;
@@ -31,11 +31,6 @@ use crate::platform::ipc::linux as ipc;
 use crate::platform::ipc::macos as ipc;
 #[cfg(windows)]
 use crate::platform::ipc::windows as ipc;
-
-#[cfg(windows)]
-pub use crate::platform::ipc::windows::runAsClone;
-#[cfg(windows)]
-use crate::platform::ipc::windows::CloneFlag;
 
 // =================================================================================================
 
@@ -85,36 +80,38 @@ impl ZygoteHandle
 
 /// Custom command used to launch the `Main zygote`.
 /// 
-/// The `bootstrap` server name is appended as the last argument.
+/// The `bootstrap` server name is passed in the [`ZygoteEnv`] env variable.
 static ZygoteLaunch: OnceLock<(std::ffi::OsString, Vec<std::ffi::OsString>)> = OnceLock::new();
 
 /// Builds the launch `Command` of the `Main zygote`: either the custom host
 /// command ([`ZygoteLaunch`]) or the fallback `re-exec` of the current
-/// executable with [`ZygoteFlag`].
+/// executable.
 ///
-/// Single place for every platform backend — the `bootstrap` server name
-/// is appended by the caller as the last argument.
-pub fn zygoteCommand() -> io::Result<Command>
+/// Single place for every platform backend — the `bootstrap` server name goes
+/// into the env variable the zygote reads.
+pub fn zygoteCommand(serverName: &str) -> io::Result<Command>
 {
-  match ZygoteLaunch.get()
+  let mut command: Command = match ZygoteLaunch.get()
   {
     Some((program, args)) =>
     {
       let mut command: Command = Command::new(program);
       command.args(args);
-      command.arg(ZygoteFlag);
-      Ok(command)
+      command
     }
     None =>
     {
       let currentExe: PathBuf = env::current_exe()?;
       // todo Might fail if the path to the executable file
       //  is too long or there are no permissions?
-      let mut command: Command = Command::new(currentExe);
-      command.arg(ZygoteFlag);
-      Ok(command)
+      let command: Command = Command::new(currentExe);
+      command
     }
-  }
+  };
+
+  command.env(ZygoteEnv, serverName);
+
+  Ok(command)
 }
 
 /// Global state of the active zygote with synchronized access.
@@ -234,14 +231,25 @@ impl Drop for ZygoteGuard
 
 // =================================================================================================
 
-/// Entry of the `Main zygote` when the `bootstrap` name is passed explicitly (`cdylib` hosts).
+/// Entry point for the `Main zygote`.
 ///
-/// Entered only from [`dispatchZygoteArgv`]: under `autoInit` from the `ctor`
+/// Entered only from [`dispatchZygoteEnv`]: under `autoInit` from the `ctor`
 /// entrypoint, otherwise from [`init`] — for a port, `init` runs again in the
 /// process started by its own launch command.
 fn runAsZygoteNamed(serverName: String) -> !
 {
   <ipc::Transport as TransportTrait>::zygoteControlLoop(Some(serverName))
+}
+
+/// Removes the zygote marker from this process's environment.
+///
+/// On Unix, this runs in the child of `fork()`, which has only
+/// the calling thread. On Windows, environment changes are thread-safe.
+pub fn dropZygoteMarker() -> ()
+{
+  // SAFETY: the caller is a process with a single thread - see the note
+  // above - so the environment is not read concurrently.
+  unsafe { env::remove_var(ZygoteEnv); }
 }
 
 /// Creates the `Main zygote`: spawns it and starts the supervisor.
@@ -250,7 +258,7 @@ fn runAsZygoteNamed(serverName: String) -> !
 /// `main()`.
 /// 
 /// Without the `autoInit` feature it is called by [`init`], always right
-/// after [`dispatchZygoteArgv`]: the earlier it runs, the cleaner the
+/// after [`dispatchZygoteEnv`]: the earlier it runs, the cleaner the
 /// process image the zygote inherits. Returns an error if the zygote is
 /// already initialized.
 fn initZygote() -> io::Result<()>
@@ -276,15 +284,16 @@ fn initZygote() -> io::Result<()>
 /// import in a port). In a process re-executed as the `Main zygote` it never
 /// returns; in a host it creates the `Main zygote`. Repeated calls are harmless.
 ///
-/// `launch`: command that raises the `Main zygote` (the `bootstrap` name is
-/// appended last); `None` — `re-exec` of the current executable.
+/// `launch`: command that starts the `Main zygote`; `None` — `re-exec` of the
+/// current executable. The `bootstrap` server name reaches the spawned process
+/// in the `ChillffiZygote` env variable.
 pub fn init(launch: Option<(std::ffi::OsString, Vec<std::ffi::OsString>)>) -> io::Result<()>
 {
   if let Some(command) = launch {
     let _: Result<(), _> = ZygoteLaunch.set(command);
   }
 
-  dispatchZygoteArgv();
+  dispatchZygoteEnv();
 
   if ZygoteState.get().is_some() {
     return Ok(());
@@ -294,31 +303,33 @@ pub fn init(launch: Option<(std::ffi::OsString, Vec<std::ffi::OsString>)>) -> io
 
 // =================================================================================================
 
-/// Checks `argv` and enters the `zygote` role if this process was re-executed
-/// as one: `ZygoteFlag` followed by the `bootstrap` server name →
-/// `runAsZygoteNamed` (never returns); a bare `ZygoteFlag` without a name
-/// cannot happen without manual interference, so the process exits.
+/// Enters the `zygote` role if this process was started as the `Main zygote`.
+///
+/// The environment marker determines the `zygote` role; host arguments are
+/// ignored.
 /// 
-/// On Windows the legacy `CloneFlag` `re-exec` path is handled as well.
 /// Returns normally only in a regular host process.
 ///
 /// Two callers:
 /// - the `ctor` entrypoint (`autoInit` feature) — runs it before `main()`;
 /// - [`init`] (`autoInit` disabled) — the first line of the host's `main()`.
-fn dispatchZygoteArgv() -> ()
+fn dispatchZygoteEnv() -> ()
 {
-  // The core builds the command itself: `<launch...> ZygoteFlag <name>` —
-  // the flag is always the second-to-last argument, the name is the last.
-  let args: Vec<std::ffi::OsString> = env::args_os().collect();
-  if args.len() >= 3 && args[args.len() - 2] == ZygoteFlag
+  if let Some(serverName) = env::var_os(ZygoteEnv)
   {
-    let name: String = args[args.len() - 1].to_string_lossy().into_owned();
-    runAsZygoteNamed(name);
-  }
+    let name: String = match serverName.into_string()
+    {
+      Ok(name) => name,
+      Err(_) =>
+      {
+        eprintln!(
+          "chillffi: `{ZygoteEnv}` is not valid UTF-8 - the bootstrap server name is broken"
+        );
+        std::process::exit(1);
+      }
+    };
 
-  #[cfg(windows)]
-  if args.get(1).is_some_and(|arg| arg == CloneFlag) {
-    runAsClone();
+    runAsZygoteNamed(name);
   }
 }
 
@@ -331,7 +342,7 @@ fn dispatchZygoteArgv() -> ()
 #[ctor::ctor(unsafe)]
 fn zygoteEntrypoint() -> ()
 {
-  dispatchZygoteArgv();
+  dispatchZygoteEnv();
 
   // Do this once to start the `Main zygote`.
   initZygote().expect("Failed to setup zygote");
