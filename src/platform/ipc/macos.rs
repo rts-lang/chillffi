@@ -231,16 +231,6 @@ impl TransportTrait for Transport
     zygoteLoop(serverName)
   }
 
-  /// In a freshly cloned process: prepares the data endpoint. Dispatched
-  /// through the trait, so `clippy` sees it as `never used` — silenced here.
-  #[allow(dead_code)]
-  fn cloneEnter(serverName: Option<String>) -> io::Result<(Self::CloneSide, Self::Bootstrap)>
-  {
-    let serverName: String =
-      serverName.expect("macos::cloneEnter: missing IpcOneShotServer name");
-    cloneBootstrapLoop(serverName)
-  }
-
   /// Turns a `bootstrap` message into a `Runtime`-side data endpoint.
   fn runtimeConnect(bootstrap: Self::Bootstrap) -> io::Result<Self::RuntimeSide>
   {

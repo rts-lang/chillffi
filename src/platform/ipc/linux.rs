@@ -223,9 +223,9 @@ impl TransportTrait for Transport
   ///
   /// `serverName`: the `IpcOneShotServer` name from the env marker.
   ///
-  /// There is no `cloneEnter` on Linux: `fork()` hands the clone its ends of
-  /// the data-plane channels as ordinary variables, and the child runs the
-  /// request loop right in [`zygoteLoop`].
+  /// The clone does not enter any loop of its own: `fork()` hands the clone
+  /// its ends of the data-plane channels as ordinary variables, and the child
+  /// runs the request loop right in [`zygoteLoop`].
   fn zygoteControlLoop(serverName: Option<String>) -> !
   {
     let serverName: String =

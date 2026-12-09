@@ -173,13 +173,11 @@ pub enum FFIResponse
 /// 1. [`spawnZygote`](Transport::spawnZygote) — `Runtime` spawns `Main zygote` and
 ///    gets back a control-plane handle.
 /// 2. [`zygoteControlLoop`](Transport::zygoteControlLoop) — `Main zygote` runs
-///    its command loop forever, servicing `SpawnClone` requests.
-/// 3. [`cloneEnter`](Transport::cloneEnter) — optional: a freshly cloned
-///    process prepares its data endpoint and produces the
-///    [`Bootstrap`](Transport::Bootstrap) that will be forwarded through the
-///    control channel back to the `Runtime`. Backends whose clones get their
-///    endpoints by inheritance (Linux) do not have this step.
-/// 4. [`runtimeConnect`](Transport::runtimeConnect) — `Runtime` rebuilds the
+///    its command loop forever, servicing `SpawnClone` requests: the clone is
+///    created inside this step — as a `fork()` child (Linux, macOS) or an
+///    `RtlCloneUserProcess` continuation (Windows) — and its data endpoint
+///    travels back to the `Runtime` as the `SpawnClone` reply.
+/// 3. [`runtimeConnect`](Transport::runtimeConnect) — `Runtime` rebuilds the
 ///    data endpoint from the `bootstrap` it received.
 ///
 /// Every step is `cfg`-clean in [`crate::zygote`] thanks to the per-platform
@@ -224,23 +222,6 @@ pub trait Transport: 'static
   /// `serverName`: the `IpcOneShotServer` name the `Main zygote` connects
   /// back to — it comes from the env marker the core sets on the child.
   fn zygoteControlLoop(serverName: Option<String>) -> !;
-
-  /// In a freshly cloned process: prepares the data endpoint and returns the
-  /// `bootstrap` to be forwarded through the control channel.
-  ///
-  /// `serverName`: the `IpcOneShotServer` name the clone connects to — the
-  /// `Main zygote` hands it over to the clone.
-  ///
-  /// Optional: backends whose clones inherit their endpoints from the
-  /// `fork` have nothing to prepare and keep this default.
-  #[allow(dead_code)]
-  fn cloneEnter(_serverName: Option<String>) -> io::Result<(Self::CloneSide, Self::Bootstrap)>
-  {
-    Err(io::Error::new(
-      io::ErrorKind::Unsupported,
-      "this backend does not enter clones: they inherit their endpoints"
-    ))
-  }
 
   /// In `Runtime`, after receiving [`Bootstrap`](Transport::Bootstrap) from
   /// the clone via the control channel: rebuilds the data endpoint.
