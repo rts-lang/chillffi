@@ -3,7 +3,7 @@
 //! Platform-neutral glue over [`ipc::Transport`]:
 //! 1. spawns the `Main zygote` ([`initZygote`]),
 //! 2. on entry into the zygote process — enters the platform's control
-//!    loop ([`runAsZygoteNamed`]),
+//!    loop ([`dispatchZygoteEnv`]),
 //! 3. supervises the `Main zygote` from a separate thread
 //!    ([`supervisorLoop`]),
 //! 4. hands out clone handles to callers via [`ClonedZygote::getMeClone`].
@@ -231,20 +231,13 @@ impl Drop for ZygoteGuard
 
 // =================================================================================================
 
-/// Entry point for the `Main zygote`.
-///
-/// Entered only from [`dispatchZygoteEnv`]: under `autoInit` from the `ctor`
-/// entrypoint, otherwise from [`init`] — for a port, `init` runs again in the
-/// process started by its own launch command.
-fn runAsZygoteNamed(serverName: String) -> !
-{
-  <ipc::Transport as TransportTrait>::zygoteControlLoop(Some(serverName))
-}
-
 /// Removes the zygote marker from this process's environment.
 ///
-/// On Unix, this runs in the child of `fork()`, which has only
-/// the calling thread. On Windows, environment changes are thread-safe.
+/// The single cleanup policy for every backend: each freshly created clone
+/// calls it before serving the first request — the `fork()` child
+/// (`linux.rs`, `macos.rs`) or the `RtlCloneUserProcess` continuation
+/// (`windows.rs`). These are the only moments where the process is guaranteed
+/// to have a single thread, so touching the environment is sound.
 pub fn dropZygoteMarker() -> ()
 {
   // SAFETY: the caller is a process with a single thread - see the note
@@ -329,7 +322,7 @@ fn dispatchZygoteEnv() -> ()
       }
     };
 
-    runAsZygoteNamed(name);
+    <ipc::Transport as TransportTrait>::zygoteControlLoop(name);
   }
 }
 

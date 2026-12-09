@@ -213,10 +213,8 @@ impl TransportTrait for Transport
   /// The clone does not enter any loop of its own: `fork()` hands the clone
   /// its ends of the data-plane channels as ordinary variables, and the child
   /// runs the request loop right in [`zygoteLoop`].
-  fn zygoteControlLoop(serverName: Option<String>) -> !
+  fn zygoteControlLoop(serverName: String) -> !
   {
-    let serverName: String =
-      serverName.expect("linux::zygoteControlLoop: missing IpcOneShotServer name");
     zygoteLoop(serverName)
   }
 

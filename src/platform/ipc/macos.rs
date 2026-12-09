@@ -211,10 +211,8 @@ impl TransportTrait for Transport
   /// Enters the `Main zygote` command loop.
   ///
   /// `serverName`: the `IpcOneShotServer` name from the env marker.
-  fn zygoteControlLoop(serverName: Option<String>) -> !
+  fn zygoteControlLoop(serverName: String) -> !
   {
-    let serverName: String =
-      serverName.expect("macos::zygoteControlLoop: missing IpcOneShotServer name");
     zygoteLoop(serverName)
   }
 

@@ -53,6 +53,11 @@ pub type Bootstrap = WindowsBootstrap;
 /// Its value is the name of the `bootstrap` server the zygote connects to.
 /// Only a marked process enters the `zygote` role: the arguments of the host
 /// are not inspected at all.
+///
+/// The `Main zygote` keeps the marker — nothing else reads it. Every freshly
+/// created clone removes it from its own environment
+/// ([`crate::zygote::dropZygoteMarker`]), so the processes a clone spawns do
+/// not inherit it.
 pub const ZygoteEnv: &str = "ChillffiZygote";
 
 // =================================================================================================
@@ -217,7 +222,7 @@ pub trait Transport: 'static
   ///
   /// `serverName`: the `IpcOneShotServer` name the `Main zygote` connects
   /// back to — it comes from the env marker the core sets on the child.
-  fn zygoteControlLoop(serverName: Option<String>) -> !;
+  fn zygoteControlLoop(serverName: String) -> !;
 
   /// In `Runtime`, after receiving [`Bootstrap`](Transport::Bootstrap) from
   /// the clone via the control channel: rebuilds the data endpoint.
