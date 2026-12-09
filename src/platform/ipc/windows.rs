@@ -57,9 +57,6 @@ use std::thread;
 use std::time::{Duration, Instant};
 // =================================================================================================
 
-/// Backend tag used in diagnostics.
-const BackendName: &str = "windows-rtlcloneuserprocess";
-
 /// How long a clone may take to greet the `Runtime`.
 const CloneBootstrapTimeout: Duration = Duration::from_secs(20);
 
@@ -193,14 +190,6 @@ impl TransportTrait for Transport
   type CloneSide = CloneSide;
   type Bootstrap = Bootstrap;
   type ZygoteHandle = ZygoteHandle;
-
-  /// Short backend tag for diagnostics. Dispatched through the trait, so
-  /// `clippy` sees it as `never used` — silenced here.
-  #[allow(dead_code)]
-  fn name() -> &'static str
-  {
-    BackendName
-  }
 
   /// Spawns the `Main zygote` and bootstraps the control channel.
   fn spawnZygote() -> io::Result<Self::ZygoteHandle>

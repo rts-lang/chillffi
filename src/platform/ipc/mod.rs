@@ -201,10 +201,6 @@ pub trait Transport: 'static
 
   // ===============================================================================================
   
-  /// Short backend name for diagnostics.
-  #[allow(dead_code)]
-  fn name() -> &'static str;
-
   /// Spawns the `Main zygote` process and returns its handle (`Runtime` side).
   fn spawnZygote() -> io::Result<Self::ZygoteHandle>;
 

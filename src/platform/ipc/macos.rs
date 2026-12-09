@@ -29,11 +29,6 @@ use std::io;
 use std::process::{Child, Command, Stdio};
 // =================================================================================================
 
-/// Backend tag used in diagnostics.
-const BackendName: &str = "macos-ipc-channel";
-
-// =================================================================================================
-
 /// Commands `Runtime` → `Main zygote`.
 #[derive(Serialize, Deserialize)]
 pub enum ZygoteCommand
@@ -142,14 +137,6 @@ impl TransportTrait for Transport
   type CloneSide = CloneSide;
   type Bootstrap = Bootstrap;
   type ZygoteHandle = ZygoteHandle;
-
-  /// Short backend tag for diagnostics. Dispatched through the trait, so
-  /// clippy sees it as `never used` — silenced here.
-  #[allow(dead_code)]
-  fn name() -> &'static str
-  {
-    BackendName
-  }
 
   /// Spawns the `Main zygote` and bootstraps the control channel.
   fn spawnZygote() -> io::Result<Self::ZygoteHandle>
