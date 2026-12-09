@@ -163,20 +163,15 @@ fn regularHostMarker() -> ()
   println!("chillffiRegularHost");
 }
 
-/// The `zygote` role is decided by the env marker alone — and by nothing
-/// else: the arguments of the host are not inspected at all.
-///
-/// Two child processes of the test binary:
-/// 1. marked with the env variable — it enters the `zygote` role, never
-///    reaches the test body and fails to connect to a non-existent server;
-/// 2. not marked, but with a stray `__zygote` in its arguments — it stays a
-///    regular host and runs the test normally.
+/// The `zygote` role is decided by the env marker alone:
+/// the arguments of the host are not inspected at all.
 #[test]
 fn envMarkerDecidesTheZygoteRole() -> ()
 {
   let exe: std::path::PathBuf = std::env::current_exe().unwrap();
 
-  // 1. The marker alone puts the process into the `zygote` role.
+  // 1. The marker alone puts the process into the `zygote` role: it never
+  //    reaches the test body and fails to connect to a non-existent server.
   let marked: std::process::Output = std::process::Command::new(&exe)
     .args(["--exact", "zygote::tests::regularHostMarker", "--nocapture"])
     .env(crate::platform::ipc::ZygoteEnv, "no-such-bootstrap-server")
@@ -192,7 +187,8 @@ fn envMarkerDecidesTheZygoteRole() -> ()
     "a marked process must not reach the test body"
   );
 
-  // 2. A stray `__zygote` in the arguments changes nothing.
+  // 2. Without the marker the process stays a regular host, whatever
+  //    its arguments are (`__zygote` was the flag of the former `argv` scheme).
   let stray: std::process::Output = std::process::Command::new(&exe)
     .args(["--exact", "zygote::tests::regularHostMarker", "--nocapture"])
     .arg("__zygote")

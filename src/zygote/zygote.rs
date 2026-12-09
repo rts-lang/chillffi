@@ -250,10 +250,9 @@ pub fn dropZygoteMarker() -> ()
 /// With the `autoInit` feature the `#[ctor]` entrypoint calls it before
 /// `main()`.
 /// 
-/// Without the `autoInit` feature it is called by [`init`], always right
-/// after [`dispatchZygoteEnv`]: the earlier it runs, the cleaner the
-/// process image the zygote inherits. Returns an error if the zygote is
-/// already initialized.
+/// Without the `autoInit` feature [`init`] calls it, right after
+/// [`dispatchZygoteEnv`]. Returns an error if the zygote is already
+/// initialized.
 fn initZygote() -> io::Result<()>
 {
   let inner: ipc::ZygoteHandle =
@@ -274,8 +273,10 @@ fn initZygote() -> io::Result<()>
 /// The single entry point of a host without `autoInit`.
 ///
 /// Call it as early as possible (the first line of `main`, or the module
-/// import in a port). In a process re-executed as the `Main zygote` it never
-/// returns; in a host it creates the `Main zygote`. Repeated calls are harmless.
+/// import in a port): the earlier it is called, the cleaner the process
+/// image the zygote inherits. In a process started as the `Main zygote` it
+/// never returns; in a host it creates the `Main zygote`. Repeated calls are
+/// harmless.
 ///
 /// `launch`: command that starts the `Main zygote`; `None` — `re-exec` of the
 /// current executable. The `bootstrap` server name reaches the spawned process
@@ -314,11 +315,13 @@ fn dispatchZygoteEnv() -> ()
     {
       Ok(name) => name,
       Err(_) =>
-      {
-        eprintln!(
-          "chillffi: `{ZygoteEnv}` is not valid UTF-8 - the bootstrap server name is broken"
-        );
-        std::process::exit(1);
+      { // If the name is broken - then we silently terminate execution;
+        // In fact, the name is always present, and such a thing cannot
+        // happen without manually interfering with the mechanisms of operation.
+        //
+        // Therefore, this is implemented as an additional step, and we do not
+        // report an error here because this is outside the scope of normal operation.
+        std::process::exit(1)
       }
     };
 

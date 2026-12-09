@@ -349,6 +349,8 @@ fn zygoteLoop(serverName: String) -> !
         let spawned: Option<u32> = match unsafe{ libc::fork() } {
           -1 => None,
           0 => {
+            // We are the clone: drop the env marker, so the processes it
+            // spawns do not inherit it.
             crate::zygote::dropZygoteMarker();
             std::mem::forget(cloneServer);
             std::mem::forget(commandRx);

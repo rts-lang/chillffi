@@ -374,13 +374,14 @@ fn zygoteLoop(serverName: String) -> !
             let _ = replyTx.send(ZygoteReply::SpawnFailed);
           }
           0 =>
-          { // `Zygote clone`: drop the env marker, so the processes it spawns
-            // do not inherit it, then close the `Runtime` ends of the data
-            // plane and our
+          { // `Zygote clone`: close the `Runtime` ends of the data plane and our
             // (inherited) control plane, and enter the loop. The control
             // plane is parent-only; clones don't speak it. Closing our
             // copies also lets the `Runtime` see `EOF` if `Main zygote` 
             // dies while clones are alive.
+
+            // Drop the env marker, so the processes the clone spawns
+            // do not inherit it.
             crate::zygote::dropZygoteMarker();
 
             drop(requestTx);
