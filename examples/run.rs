@@ -1,32 +1,33 @@
+// =================================================================================================
+//! This is the single point for running all examples.
+//!
+//! `cargo` builds every `examples/<name>/main.rs` as its own example target, but none
+//! of them is started directly: this runner builds and runs each one through a
+//! nested `cargo run --example <name>`, so the invocation is identical to a manual
+//! one (including `build.rs`, which compiles the C helper libraries next to their
+//! sources before the example starts).
+//!
+//! Run:
+//!
+//! - `cargo ex <name>`: A single example with its output;
+//!
+//! - `cargo exs`: All examples in a row, briefly;
+//!
+//! - `cargo exv`: All examples in a row, but with the full output of each.
+//!
+//! The `ex` alias (in `.cargo/config.toml`) expands to `run --example run --`,
+//! so the example name arrives in `argv[1]`; `exs` and `exv` add `--all`
+//! and `--verbose`.
+//!
+//! The nested `cargo` uses the same `target-dir` and the same profile as the
+//! outer `cargo run`, so everything is built once and reused: the outer pass
+//! compiles the library and this runner, every nested pass compiles only its
+//! own example.
+// =================================================================================================
 use std::env;
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, ExitCode, ExitStatus};
-// =================================================================================================
-// `examples/run.rs` — the single entry point for running all examples.
-//
-// Cargo builds every `examples/<name>/main.rs` as its own example target, but none
-// of them is started directly: this runner builds and runs each one through a
-// nested `cargo run --example <name>`, so the invocation is identical to a manual
-// one (including `build.rs`, which compiles the C helper libraries next to their
-// sources before the example starts).
-//
-// Run:
-//
-// - `cargo ex <name>`: A single example with its output;
-//
-// - `cargo exs`: All examples in a row, briefly;
-//
-// - `cargo exv`: All examples in a row, but with the full output of each.
-//
-// The `ex` alias (in `.cargo/config.toml`) expands to `run --example run --`,
-// so the example name arrives in `argv[1]`; `exs` and `exv` add `--all`
-// and `--verbose`.
-//
-// The nested `cargo` uses the same `target-dir` and the same profile as the
-// outer `cargo run`, so everything is built once and reused: the outer pass
-// compiles the library and this runner, every nested pass compiles only its
-// own example.
 // =================================================================================================
 
 /// Flag that runs every example.
@@ -40,8 +41,9 @@ enum Output
 {
   /// Stream to the console as is.
   Stream,
+  
   /// Capture: the console shows the status only, the output on failure.
-  Capture,
+  Capture
 }
 
 fn main() -> ExitCode
@@ -84,7 +86,7 @@ fn main() -> ExitCode
 /// Output: by default (`cargo exs`) — statuses only, like `cargo test`: the
 /// example output is captured and printed only if the example fails.
 /// With `--verbose` (`cargo exv`) — the output goes to the console as is:
-/// this is the CI mode, where the log shows exactly which example stalled.
+/// this is the `CI` mode, where the log shows exactly which example stalled.
 fn runAll(verbose: bool) -> ExitCode
 {
   // 1. All examples: `examples/<name>/main.rs`, in alphabetical order.
@@ -169,6 +171,8 @@ fn exampleNames() -> Vec<String>
         names.push(name.to_string());
       }
     }
+    
+    //
   }
 
   names.sort();
@@ -176,7 +180,6 @@ fn exampleNames() -> Vec<String>
 }
 
 // =================================================================================================
-// Paths.
 
 /// Root of the package (`Cargo.toml` of the crate).
 fn rootDir() -> PathBuf
@@ -191,17 +194,16 @@ fn examplesDir() -> PathBuf
 }
 
 // =================================================================================================
-// Running an example.
 
 /// Builds and runs a single example through a nested `cargo run`.
 ///
 /// `Output::Stream` — the output goes to the console as is: everything is
-/// visible, including a stalled example (the CI mode). `Output::Capture` —
+/// visible, including a stalled example (the `CI` mode). `Output::Capture` —
 /// the output is captured and shown only if the example fails (the brief
 /// mode, like `cargo test`).
 fn runExample(name: &str, output: Output) -> Result<(), String>
 {
-  // `CARGO` points at the cargo that started this runner; a direct binary
+  // `CARGO` points at the `cargo` that started this runner; a direct binary
   // launch falls back to `PATH`.
   let cargo: String = env::var("CARGO").unwrap_or_else(|_| "cargo".into());
 
@@ -212,7 +214,7 @@ fn runExample(name: &str, output: Output) -> Result<(), String>
     .args(["run", "--quiet", "--example", name])
     .current_dir(rootDir());
 
-  // The jobserver of the parent cargo is already closed by the time this
+  // The jobserver of the parent `cargo` is already closed by the time this
   // runner executes — the nested build must work on its own, otherwise it
   // stalls waiting for a free job token.
   command.env_remove("CARGO_MAKEFLAGS");
