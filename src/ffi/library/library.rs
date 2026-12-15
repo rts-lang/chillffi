@@ -111,12 +111,10 @@ pub(in crate::ffi) fn sendRawRequest(request: FFIRequest) -> Result<Value, FFIEr
     let zygote: &mut ClonedZygote = mutStack.last_mut().ok_or(FFIError::NoActiveZygoteScope)?;
 
     match zygote.call(request) {
-      Ok(FFIResponse::Ok(val, errno, osError)) => {
-        LastErrno.set(errno);
+      Ok(FFIResponse::Ok(val, captured)) => {
+        LastErrno.set(captured.errno);
         #[cfg(windows)]
-        LastOsError.set(osError);
-        #[cfg(not(windows))]
-        let _ = osError;
+        LastOsError.set(captured.osError);
         Ok(val)
       }
       Ok(FFIResponse::Err(err)) => Err(err),
