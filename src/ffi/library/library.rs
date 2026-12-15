@@ -63,7 +63,8 @@ thread_local!{
     std::cell::Cell::new(None) 
   };
 
-  /// Windows counterpart of `LastErrno`: `GetLastError`, `None` elsewhere.
+  /// Windows only: `GetLastError`, captured under the same flag as `errno`.
+  #[cfg(windows)]
   static LastOsError: std::cell::Cell<Option<u32>> = const {
     std::cell::Cell::new(None)
   };
@@ -77,6 +78,8 @@ pub(in crate::ffi) fn lastErrno() -> Option<i32>
 }
 
 /// See [`crate::ffi::scope::Scope::lastOsError`] — the public entry point.
+/// Windows only.
+#[cfg(windows)]
 pub(in crate::ffi) fn lastOsError() -> Option<u32>
 {
   LastOsError.get()
@@ -110,7 +113,10 @@ pub(in crate::ffi) fn sendRawRequest(request: FFIRequest) -> Result<Value, FFIEr
     match zygote.call(request) {
       Ok(FFIResponse::Ok(val, errno, osError)) => {
         LastErrno.set(errno);
+        #[cfg(windows)]
         LastOsError.set(osError);
+        #[cfg(not(windows))]
+        let _ = osError;
         Ok(val)
       }
       Ok(FFIResponse::Err(err)) => Err(err),

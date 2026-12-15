@@ -162,7 +162,8 @@ pub enum FFIResponse
   /// Successful execution with the returned value, plus `errno` and — on
   /// Windows — `GetLastError`, both captured immediately after the call.
   /// `Some` only if the request asked for it via `readErrno`, `None`
-  /// otherwise. The third field stays `None` outside Windows.
+  /// otherwise. The third field is always `None` on Unix: there is no
+  /// channel, and `Scope::lastOsError` is not part of that build.
   Ok(Value, Option<i32>, Option<u32>),
 
   /// Execution failed with the corresponding error.
