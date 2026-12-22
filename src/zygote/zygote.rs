@@ -281,6 +281,12 @@ fn initZygote() -> io::Result<()>
 /// `launch`: command that starts the `Main zygote`; `None` — `re-exec` of the
 /// current executable. The `bootstrap` server name reaches the spawned process
 /// in the `ChillffiZygote` env variable.
+///
+/// A custom command must start a process that itself calls `init` (it sees the
+/// variable and becomes the `Main zygote`). If that process dies before it
+/// reports readiness, `init` returns an error. If it stays alive without
+/// calling `init`, `init` keeps waiting: there is no timeout, because a slow
+/// host and a wrong command cannot be told apart without a clock.
 pub fn init(launch: Option<(std::ffi::OsString, Vec<std::ffi::OsString>)>) -> io::Result<()>
 {
   if let Some(command) = launch {

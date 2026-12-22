@@ -11,8 +11,8 @@ use crate::ffi::types::{Type, Value};
 use fxhash::FxHashMap;
 use libloading::Library;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
-use std::io;
-use std::process::Child;
+use std::io::{self, Read};
+use std::process::{Child, Command, Stdio};
 // =================================================================================================
 
 #[cfg(target_os = "linux")]
@@ -59,6 +59,55 @@ pub type Bootstrap = WindowsBootstrap;
 /// ([`crate::zygote::dropZygoteMarker`]), so the processes a `Zygote clone` spawns do
 /// not inherit it.
 pub const ZygoteEnv: &str = "ChillffiZygote";
+
+// =================================================================================================
+
+/// Spawns the `Main zygote` and returns once it reports that its `bootstrap` is
+/// sent (`low::signalBootstrapReady`), so the following `accept` never waits for
+/// a dead process.
+///
+/// The report goes through a pipe: its write end is the zygote's `stdin`, the
+/// `Runtime` blocks reading the other end. If the zygote dies first, the read
+/// ends with EOF: an error, with no timers and no threads.
+///
+/// A process that stays alive but never reports (does not run `init`) is NOT
+/// detected: a slow host and a wrong command cannot be told apart without a clock.
+pub fn spawnZygoteProcess(command: &mut Command) -> io::Result<Child>
+{
+  let (mut readiness, writeEnd) = io::pipe()?;
+
+  let mut process: Child = command
+    .stdin(Stdio::from(writeEnd))
+    .stdout(Stdio::inherit())
+    .stderr(Stdio::inherit())
+    .spawn()?;
+
+  // `command` still holds the write end: release it, or EOF never comes.
+  command.stdin(Stdio::null());
+
+  let mut ready = [0u8; 1];
+  loop
+  {
+    match readiness.read(&mut ready)
+    {
+      Ok(1) => return Ok(process),
+      Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+      _ => break
+    }
+  }
+
+  // Kill first: `wait` could hang on a live process that only closed the pipe.
+  let _ = process.kill();
+  let status = process.wait()?;
+  let args: Vec<_> = command.get_args().collect();
+  Err(io::Error::other(format!(
+    "`Main zygote` exited before bootstrap ({status}): {:?} {:?}. The command \
+     must start a process that runs `chillffi::init` (it is given the \
+     bootstrap server name in the `{ZygoteEnv}` env variable)",
+    command.get_program(),
+    args
+  )))
+}
 
 // =================================================================================================
 

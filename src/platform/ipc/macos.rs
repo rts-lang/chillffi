@@ -26,7 +26,7 @@ use ipc_channel::ipc::{self, IpcOneShotServer, IpcReceiver, IpcSender};
 use libloading::Library;
 use serde::{Deserialize, Serialize};
 use std::io;
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command};
 // =================================================================================================
 
 /// Commands `Runtime` → `Main zygote`.
@@ -148,11 +148,9 @@ impl TransportTrait for Transport
 
     //
     let mut command: Command = crate::zygote::zygoteCommand(&serverName)?;
-    let process: Child = command
-      .stdin(Stdio::null())
-      .stdout(Stdio::inherit())
-      .stderr(Stdio::inherit())
-      .spawn()?;
+    // Returns once the zygote has sent its bootstrap, or fails if it died
+    // before that, so `accept` below never waits for a dead process.
+    let process: Child = super::spawnZygoteProcess(&mut command)?;
 
     // the `Main zygote` connects, sends `BootstrapToRuntime { commandTx, replyRx }`.
     let (_rx, bootstrap): (
@@ -323,6 +321,9 @@ fn zygoteLoop(serverName: String) -> !
     std::process::exit(1);
   }
   drop(bootstrapTx);
+
+  // Tells the `Runtime` that the bootstrap is sent (see `spawnZygoteProcess`).
+  low::signalBootstrapReady();
 
   loop
   {

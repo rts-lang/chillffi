@@ -206,3 +206,48 @@ fn envMarkerDecidesTheZygoteRole() -> ()
 }
 
 // ===============================================================================================
+
+/// A command that dies before reporting readiness (here: `true`, which does
+/// not run `init` and exits at once) must give an error, not a hang.
+#[cfg(unix)]
+#[test]
+fn spawnReportsDeathBeforeBootstrap() -> ()
+{
+  let mut command: std::process::Command = std::process::Command::new("/bin/true");
+  let error: std::io::Error = crate::platform::ipc::spawnZygoteProcess(&mut command)
+    .expect_err("a process that never reports must not be accepted");
+
+  assert!(
+    error.to_string().contains("exited before bootstrap"),
+    "unexpected error: {error}"
+  );
+}
+
+/// A process that reports readiness (one byte into `stdin`, which is the
+/// write end of the readiness pipe) is returned as is.
+#[cfg(unix)]
+#[test]
+fn spawnReturnsAfterReadinessByte() -> ()
+{
+  let mut command: std::process::Command = std::process::Command::new("/bin/sh");
+  command.args(["-c", "printf 1 >&0"]);
+
+  let mut process: std::process::Child = crate::platform::ipc::spawnZygoteProcess(&mut command)
+    .expect("readiness byte was sent");
+  process.wait().expect("wait");
+}
+
+/// A process that closes the pipe without reporting but stays alive must not
+/// hang `spawnZygoteProcess`: it is killed and an error is returned.
+#[cfg(unix)]
+#[test]
+fn spawnClosedPipeOfLiveProcessIsError() -> ()
+{
+  let mut command: std::process::Command = std::process::Command::new("/bin/sh");
+  command.args(["-c", "exec 0>&-; exec sleep 600"]);
+
+  let error: std::io::Error = crate::platform::ipc::spawnZygoteProcess(&mut command)
+    .expect_err("closing the pipe without a byte is not readiness");
+
+  assert!(error.to_string().contains("exited before bootstrap"), "unexpected error: {error}");
+}
