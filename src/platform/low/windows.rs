@@ -415,16 +415,14 @@ pub fn currentProcessId() -> u32
 /// `STD_INPUT_HANDLE`, i.e. `(DWORD)-10`.
 const StdInputHandle: u32 = 0xFFFF_FFF6;
 
-/// Reports to the `Runtime` that the `bootstrap` message has been sent.
+/// Reports to the `Runtime` that the `Main zygote` is ready.
 ///
-/// `stdin` of the `Main zygote` is the write end of the readiness pipe (see
-/// `ipc::spawnZygoteProcess`): one byte goes into it, then the handle is
-/// removed from the process and closed, so nothing keeps the pipe open.
-pub fn signalBootstrapReady() -> ()
+/// Writes one byte into `stdin`, the write end of the readiness pipe, then
+/// removes the handle from the process and closes it.
+pub fn signalMainZygoteReady() -> ()
 {
   let pipe: Handle = unsafe{ GetStdHandle(StdInputHandle) };
-  if pipe.is_null() || pipe as isize == -1
-  {
+  if pipe.is_null() || pipe as isize == -1 {
     return;
   }
 

@@ -62,19 +62,19 @@ pub const ZygoteEnv: &str = "ChillffiZygote";
 
 // =================================================================================================
 
-/// Spawns the `Main zygote` and returns once it reports that its `bootstrap` is
-/// sent (`low::signalBootstrapReady`), so the following `accept` never waits for
-/// a dead process.
+/// Spawns the `Main zygote` and waits until it is ready.
 ///
-/// The report goes through a pipe: its write end is the zygote's `stdin`, the
-/// `Runtime` blocks reading the other end. If the zygote dies first, the read
-/// ends with EOF: an error, with no timers and no threads.
+/// Readiness is one byte in a pipe whose write end is the `stdin` of the
+/// `Main zygote`. If the `Main zygote` exits before that, the `read` ends with
+/// `EOF` and an error is returned.
 ///
-/// A process that stays alive but never reports (does not run `init`) is NOT
-/// detected: a slow host and a wrong command cannot be told apart without a clock.
+/// A process that stays alive and does not report is not detected.
 pub fn spawnZygoteProcess(command: &mut Command) -> io::Result<Child>
 {
-  let (mut readiness, writeEnd) = io::pipe()?;
+  use std::io::{PipeReader, PipeWriter};
+  use std::process::{ExitStatus};
+  
+  let (mut readiness, writeEnd): (PipeReader, PipeWriter) = io::pipe()?;
 
   let mut process: Child = command
     .stdin(Stdio::from(writeEnd))
@@ -82,10 +82,10 @@ pub fn spawnZygoteProcess(command: &mut Command) -> io::Result<Child>
     .stderr(Stdio::inherit())
     .spawn()?;
 
-  // `command` still holds the write end: release it, or EOF never comes.
+  // Releases the write end still held by `command`.
   command.stdin(Stdio::null());
 
-  let mut ready = [0u8; 1];
+  let mut ready: [u8; 1] = [0u8; 1];
   loop
   {
     match readiness.read(&mut ready)
@@ -96,14 +96,14 @@ pub fn spawnZygoteProcess(command: &mut Command) -> io::Result<Child>
     }
   }
 
-  // Kill first: `wait` could hang on a live process that only closed the pipe.
-  let _ = process.kill();
-  let status = process.wait()?;
+  // Kills the process and collects its exit status.
+  let _: io::Result<()> = process.kill();
+  let status: ExitStatus = process.wait()?;
   let args: Vec<_> = command.get_args().collect();
   Err(io::Error::other(format!(
-    "`Main zygote` exited before bootstrap ({status}): {:?} {:?}. The command \
-     must start a process that runs `chillffi::init` (it is given the \
-     bootstrap server name in the `{ZygoteEnv}` env variable)",
+    "`Main zygote` exited before it was ready ({status}): {:?} {:?}. The \
+     command must start a process that runs `chillffi::init` (it is given \
+     the server name in the `{ZygoteEnv}` env variable)",
     command.get_program(),
     args
   )))

@@ -131,8 +131,7 @@ fn concurrentCloneStress() -> ()
     })
     .collect();
 
-  for handle in handles
-  {
+  for handle in handles {
     handle.join().expect("concurrent `Zygote clone` stress thread panicked");
   }
 }
@@ -205,26 +204,24 @@ fn envMarkerDecidesTheZygoteRole() -> ()
   );
 }
 
-// ===============================================================================================
+// =================================================================================================
 
-/// A command that dies before reporting readiness (here: `true`, which does
-/// not run `init` and exits at once) must give an error, not a hang.
+/// A command that exits before it is ready gives an error.
 #[cfg(unix)]
 #[test]
-fn spawnReportsDeathBeforeBootstrap() -> ()
+fn spawnReportsDeathBeforeReady() -> ()
 {
   let mut command: std::process::Command = std::process::Command::new("/bin/true");
   let error: std::io::Error = crate::platform::ipc::spawnZygoteProcess(&mut command)
-    .expect_err("a process that never reports must not be accepted");
+    .expect_err("no byte was written");
 
   assert!(
-    error.to_string().contains("exited before bootstrap"),
+    error.to_string().contains("exited before it was ready"),
     "unexpected error: {error}"
   );
 }
 
-/// A process that reports readiness (one byte into `stdin`, which is the
-/// write end of the readiness pipe) is returned as is.
+/// A process that writes one byte into `stdin` is ready.
 #[cfg(unix)]
 #[test]
 fn spawnReturnsAfterReadinessByte() -> ()
@@ -237,8 +234,7 @@ fn spawnReturnsAfterReadinessByte() -> ()
   process.wait().expect("wait");
 }
 
-/// A process that closes the pipe without reporting but stays alive must not
-/// hang `spawnZygoteProcess`: it is killed and an error is returned.
+/// A live process that closes `stdin` without writing is killed and gives an error.
 #[cfg(unix)]
 #[test]
 fn spawnClosedPipeOfLiveProcessIsError() -> ()
@@ -249,5 +245,7 @@ fn spawnClosedPipeOfLiveProcessIsError() -> ()
   let error: std::io::Error = crate::platform::ipc::spawnZygoteProcess(&mut command)
     .expect_err("closing the pipe without a byte is not readiness");
 
-  assert!(error.to_string().contains("exited before bootstrap"), "unexpected error: {error}");
+  assert!(error.to_string().contains("exited before it was ready"), "unexpected error: {error}");
 }
+
+// =================================================================================================

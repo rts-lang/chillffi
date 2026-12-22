@@ -201,8 +201,7 @@ impl TransportTrait for Transport
 
     //
     let mut command: Command = crate::zygote::zygoteCommand(&serverName)?;
-    // Returns once the zygote has sent its bootstrap, or fails if it died
-    // before that, so `accept` below never waits for a dead process.
+    // Waits until the `Main zygote` is ready; fails if it exits first.
     let process: Child = super::spawnZygoteProcess(&mut command)?;
 
     // the `Main zygote` connects, sends `BootstrapToRuntime { commandTx, replyRx }`.
@@ -555,8 +554,8 @@ fn zygoteLoop(serverName: String) -> !
   }
   drop(bootstrapTx);
 
-  // Tells the `Runtime` that the bootstrap is sent (see `spawnZygoteProcess`).
-  low::signalBootstrapReady();
+  // Reports to the `Runtime` that the `Main zygote` is ready.
+  low::signalMainZygoteReady();
 
   loop
   {

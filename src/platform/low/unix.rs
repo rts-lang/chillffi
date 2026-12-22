@@ -18,25 +18,22 @@ pub fn killProcess(pid: low::ProcessId) -> ()
   unsafe{ libc::kill(pid as libc::pid_t, libc::SIGKILL); }
 }
 
-/// Reports to the `Runtime` that the `bootstrap` message has been sent.
+/// Reports to the `Runtime` that the `Main zygote` is ready.
 ///
-/// `stdin` of the `Main zygote` is the write end of the readiness pipe (see
-/// `ipc::spawnZygoteProcess`): one byte goes into it, then `stdin` is pointed
-/// back to `/dev/null`, which also closes the pipe end, so nothing keeps it
-/// open (neither the zygote nor the clones forked from it).
-pub fn signalBootstrapReady() -> ()
+/// Writes one byte into `stdin`, the write end of the readiness pipe, then
+/// replaces `stdin` with `/dev/null`, which closes the pipe end.
+pub fn signalMainZygoteReady() -> ()
 {
   use std::fs::File;
   use std::io::Write;
   use std::mem::ManuallyDrop;
   use std::os::fd::{AsRawFd, FromRawFd};
 
-  // Not owned here: `dup2` below replaces the descriptor, a drop would close it twice.
+  // The descriptor is replaced by `dup2` below, not closed by a drop.
   let mut pipe: ManuallyDrop<File> = ManuallyDrop::new(unsafe{ File::from_raw_fd(0) });
   let _ = pipe.write_all(&[1]);
 
-  if let Ok(null) = File::open("/dev/null")
-  {
+  if let Ok(null) = File::open("/dev/null") {
     unsafe{ libc::dup2(null.as_raw_fd(), 0); }
   }
 }
