@@ -4,26 +4,26 @@
 //! planes, as on macOS. What differs is who the `Zygote clone` talks to:
 //!
 //! - **Control plane** (`Runtime` ↔ `Main zygote`): one `IpcOneShotServer` set
-//!   up in the `Runtime`; `Main zygote` connects with `IpcSender::connect(name)`,
+//!   up in the `Runtime`; the `Main zygote` connects with `IpcSender::connect(name)`,
 //!   hands over its `IpcSender<ZygoteCommand>` + `IpcReceiver<ZygoteReply>`,
 //!   and the one-shot is dropped.
 //!
 //! - **Data plane** (`Runtime` ↔ `Zygote clone`): the `Runtime` creates both channel pairs
 //!   itself. Per `Zygote clone`: the `Runtime` listens on a one-shot server and passes
-//!   its name in `SpawnClone`; `Main zygote` only clones and answers with the
+//!   its name in `SpawnClone`; the `Main zygote` only clones and answers with the
 //!   `PID`; the `Zygote clone` opens its own short-lived setup server and tells the
 //!   `Runtime` its name; the `Runtime` sends the `Zygote clone`-side ends there.
 //!
 //! # Why the `Runtime` is the rendezvous point
 //!
-//! `RtlCloneUserProcess` copies the memory of `Main zygote`, and `ipc-channel`
+//! `RtlCloneUserProcess` copies the memory of the `Main zygote`, and `ipc-channel`
 //! keeps process-wide state in it: its cached `PID` (`CURRENT_PROCESS_ID`,
-//! a `LazyLock`) is already resolved to the `PID` of `Main zygote` by its own
+//! a `LazyLock`) is already resolved to the `PID` of the `Main zygote` by its own
 //! `bootstrap` `send`. A `Zygote clone` that sends channel ends to a pipe owned by
-//! `Main zygote` takes that pipe for its own (`server pid == cached pid`) and
-//! duplicates the handles into itself instead of into `Main zygote`. A pipe
+//! the `Main zygote` takes that pipe for its own (`server pid == cached pid`) and
+//! duplicates the handles into itself instead of into the `Main zygote`. A pipe
 //! owned by the `Runtime` does not match the stale `PID`, so the same `send`
-//! works. `Main zygote` never sends channel ends after its `bootstrap`.
+//! works. The `Main zygote` never sends channel ends after its `bootstrap`.
 //!
 //! # Why the `Runtime` creates the long-lived channels
 //!
@@ -73,11 +73,11 @@ const CloneExitSetup: u32 = 14;
 #[derive(Serialize, Deserialize)]
 pub enum ZygoteCommand
 {
-  /// Ask `Main zygote` to `RtlCloneUserProcess` a `Zygote clone`.
+  /// Ask the `Main zygote` to `RtlCloneUserProcess` a `Zygote clone`.
   ///
   /// `bootstrapName` is the name of the [`IpcOneShotServer`] that the
   /// `Runtime` listens on: the `Zygote clone` connects to it directly and greets the
-  /// `Runtime`, `Main zygote` never touches the data channels.
+  /// `Runtime`, the `Main zygote` never touches the data channels.
   SpawnClone { bootstrapName: String }
 }
 
@@ -86,14 +86,14 @@ pub enum ZygoteCommand
 pub enum ZygoteReply
 {
   /// The `Zygote clone` process exists; only its `PID`. No channel ends pass through
-  /// `Main zygote` — the `Zygote clone` and the `Runtime` settle them between themselves.
+  /// the `Main zygote` — the `Zygote clone` and the `Runtime` settle them between themselves.
   Cloned { pid: u32 },
 
-  /// `cloneProcess()` failed inside `Main zygote`.
+  /// `cloneProcess()` failed inside the `Main zygote`.
   SpawnFailed
 }
 
-/// First message from `Main zygote` after connecting to `Runtime`'s [`IpcOneShotServer`].
+/// First message from the `Main zygote` after connecting to `Runtime`'s [`IpcOneShotServer`].
 #[derive(Serialize, Deserialize)]
 struct BootstrapToRuntime
 {
@@ -132,7 +132,7 @@ struct CloneSetup
 /// Windows Transport: `RtlCloneUserProcess` + `ipc-channel`.
 pub struct Transport;
 
-/// `Runtime`-side handle to `Main zygote`.
+/// `Runtime`-side handle to the `Main zygote`.
 pub struct ZygoteHandle
 {
   /// Common handle (process handle + `Drop`).
@@ -191,7 +191,7 @@ impl TransportTrait for Transport
   type Bootstrap = Bootstrap;
   type ZygoteHandle = ZygoteHandle;
 
-  /// Spawns `Main zygote` and bootstraps the control channel.
+  /// Spawns the `Main zygote` and bootstraps the control channel.
   fn spawnZygote() -> io::Result<Self::ZygoteHandle>
   {
     let (server, serverName): (
@@ -207,7 +207,7 @@ impl TransportTrait for Transport
       .stderr(Stdio::inherit())
       .spawn()?;
 
-    // `Main zygote` connects, sends `BootstrapToRuntime { commandTx, replyRx }`.
+    // the `Main zygote` connects, sends `BootstrapToRuntime { commandTx, replyRx }`.
     let (_rx, bootstrap): (
       IpcReceiver<BootstrapToRuntime>,
       BootstrapToRuntime
@@ -222,7 +222,7 @@ impl TransportTrait for Transport
     })
   }
 
-  /// `Runtime` asks `Main zygote` to clone a process and hands the `Zygote clone` its
+  /// `Runtime` asks the `Main zygote` to clone a process and hands the `Zygote clone` its
   /// channel ends (see the module docs).
   fn sendSpawnClone(handle: &Self::ZygoteHandle) -> io::Result<Self::Bootstrap>
   {

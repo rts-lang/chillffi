@@ -171,11 +171,11 @@ in the published package.
 
 There are currently 2 flags.
 
-- `autoInit` is included in `default` — it starts `Main zygote` from the
+- `autoInit` is included in `default` — it starts the `Main zygote` from the
 `#[ctor]` entrypoint before `main()`.
 
   Disable it (`--no-default-features`) when the host needs to initialize
-  `Main zygote` manually with an explicit `chillffi::init` call.
+  the `Main zygote` manually with an explicit `chillffi::init` call.
 
 - `docsrs` is not included in `default`.
 It is needed exclusively for building documentation on `docs.rs`.

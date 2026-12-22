@@ -107,7 +107,7 @@ impl<'g> AllocatedMemory<'g>
       )));
     }
 
-    // Read only the bytes `T` needs from `Zygote clone` memory — not the whole block,
+    // Read only the bytes `T` needs from the `Zygote clone` memory — not the whole block,
     // which may be much larger than `T`.
     let bytes: Vec<u8> = sendRawRequest(
       FFIRequest::ReadMemory {

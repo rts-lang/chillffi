@@ -931,7 +931,7 @@ pub fn executeFFI(
   }
 }
 
-/// Executes inside the forked `Zygote clone`, not `Main zygote` itself;
+/// Executes inside the forked `Zygote clone`, not the `Main zygote` itself;
 ///
 /// performs `dlopen` of a specific library and calls the function through `libffi`.
 fn executeCall(
@@ -954,7 +954,7 @@ fn executeCall(
     }
   }
 
-  // This code is executed in a `Zygote clone` of `Main zygote`;
+  // This code is executed in a `Zygote clone` of the `Main zygote`;
   // All resources will be automatically released when the process terminates.
 
   // Retrieve the library from the cache or load it from disk on the first call.

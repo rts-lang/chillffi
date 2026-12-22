@@ -210,7 +210,7 @@ fn abs() -> ()
 
 /// End-to-end variadic call: `sprintf(char *str, const char *format, ...)`
 /// — two fixed arguments followed by variadic ones, with the formatted
-/// string read back out of `Zygote clone` memory.
+/// string read back out of the `Zygote clone` memory.
 #[test]
 fn variadicSprintf() -> ()
 {

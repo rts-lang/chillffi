@@ -50,11 +50,11 @@ pub type Bootstrap = WindowsBootstrap;
 
 /// Env marker set by the core on the `Main zygote` process.
 ///
-/// Its value is the name of the `bootstrap` server `Main zygote` connects to.
+/// Its value is the name of the `bootstrap` server the `Main zygote` connects to.
 /// Only a marked process enters the `Main zygote` role: the arguments of the host
 /// are not inspected at all.
 ///
-/// `Main zygote` keeps the marker — nothing else reads it. Every freshly
+/// The `Main zygote` keeps the marker — nothing else reads it. Every freshly
 /// created `Zygote clone` removes it from its own environment
 /// ([`crate::zygote::dropZygoteMarker`]), so the processes a `Zygote clone` spawns do
 /// not inherit it.
@@ -188,9 +188,9 @@ pub enum FFIResponse
 ///
 /// One concrete implementation per platform — see module-level docs. The
 /// trait owns the whole `IPC` lifecycle:
-/// 1. [`spawnZygote`](Transport::spawnZygote) — `Runtime` spawns `Main zygote` and
+/// 1. [`spawnZygote`](Transport::spawnZygote) — `Runtime` spawns the `Main zygote` and
 ///    gets back a control-plane handle.
-/// 2. [`zygoteControlLoop`](Transport::zygoteControlLoop) — `Main zygote` runs
+/// 2. [`zygoteControlLoop`](Transport::zygoteControlLoop) — the `Main zygote` runs
 ///    its command loop forever, servicing `SpawnClone` requests: the `Zygote clone` is
 ///    created inside this step — as a `fork()` child (Linux, macOS) or an
 ///    `RtlCloneUserProcess` continuation (Windows) — and its data endpoint
@@ -214,7 +214,7 @@ pub trait Transport: 'static
   /// reconnect to it.
   type Bootstrap: Serialize + DeserializeOwned + Send + 'static;
   
-  /// Full handle `Runtime` holds for `Main zygote` (`process` + `control plane`).
+  /// Full handle `Runtime` holds for the `Main zygote` (`process` + `control plane`).
   type ZygoteHandle: Send + 'static;
 
   // ===============================================================================================
@@ -222,7 +222,7 @@ pub trait Transport: 'static
   /// Spawns the `Main zygote` process and returns its handle (`Runtime` side).
   fn spawnZygote() -> io::Result<Self::ZygoteHandle>;
 
-  /// `Runtime` → `Main zygote`: asks `Main zygote` to `fork` / clone and return
+  /// `Runtime` → `Main zygote`: asks the `Main zygote` to `fork` / clone and return
   /// the `Zygote clone`'s [`Bootstrap`](Transport::Bootstrap).
   fn sendSpawnClone(handle: &Self::ZygoteHandle) -> io::Result<Self::Bootstrap>;
 
@@ -231,9 +231,9 @@ pub trait Transport: 'static
   fn bootstrapPid(bootstrap: &Self::Bootstrap) -> u32;
 
   /// Enters the `Main zygote` command loop. Called inside the freshly-spawned
-  /// `Main zygote` (before any `Zygote clone` exists). Never returns.
+  /// the `Main zygote` (before any `Zygote clone` exists). Never returns.
   ///
-  /// `serverName`: the `IpcOneShotServer` name `Main zygote` connects
+  /// `serverName`: the `IpcOneShotServer` name the `Main zygote` connects
   /// back to — it comes from the env marker the core sets on the child.
   fn zygoteControlLoop(serverName: String) -> !;
 

@@ -60,7 +60,7 @@ You can also run them via:
 > [!IMPORTANT]
 >
 > Examples and tests require using the `autoInit` flag by default: `#[ctor]` runs
-> `Main zygote` before the call to `main()`, so they do not require any additional explicit setup.
+> the `Main zygote` before the call to `main()`, so they do not require any additional explicit setup.
 >
 > The `--no-default-features` flag is not intended for them and you will get skips or an error.
 > This is done intentionally, because it is a narrower scenario than the usual one.
@@ -186,8 +186,8 @@ This is also different from the WASM approach - because we preserve a true nativ
 
 ### 🛠️ How it works
 
-1. Before your code starts running, `Main zygote` is created - it is an empty process for cloning itself and isolating FFI.
-2. When work with FFI is required - a `Zygote clone` is created from `Main zygote`.
+1. Before your code starts running, a `Main zygote` is created - it is an empty process for cloning itself and isolating FFI.
+2. When work with FFI is required - a `Zygote clone` is created from the `Main zygote`.
 3. Data and descriptors are transferred through a secure socket channel in memory.
 4. In case of errors, the supervisor intercepts the `Zygote clone` crash and returns the error to Rust, keeping your application stable.
 

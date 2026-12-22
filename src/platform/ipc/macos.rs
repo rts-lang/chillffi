@@ -4,12 +4,12 @@
 //! `SCM_RIGHTS` would be racy under Darwin's process-port inheritance).
 //!
 //! - **Control plane** (`Runtime` ↔ `Main zygote`): one `IpcOneShotServer` set up
-//!   in the `Runtime`; `Main zygote` connects with `IpcSender::connect(name)`,
+//!   in the `Runtime`; the `Main zygote` connects with `IpcSender::connect(name)`,
 //!   hands over its own `IpcSender<ZygoteCommand>` + `IpcReceiver<ZygoteReply>`,
 //!   and the one-shot is dropped.
 //!
 //! - **Data plane** (`Runtime` ↔ `Zygote clone`): per-`Zygote clone` `IpcOneShotServer` opened by
-//!   `Main zygote` just before `libc::fork()`; the `Zygote clone` creates a fresh
+//!   the `Main zygote` just before `libc::fork()`; the `Zygote clone` creates a fresh
 //!   `ipc::channel()` pair, sends the `Runtime`-facing ends back through the
 //!   one-shot, keeps the opposite ends, and enters the request loop.
 // =================================================================================================
@@ -33,7 +33,7 @@ use std::process::{Child, Command, Stdio};
 #[derive(Serialize, Deserialize)]
 pub enum ZygoteCommand
 {
-  /// Ask `Main zygote` to `fork` a `Zygote clone` and return `IPC` endpoints to it.
+  /// Ask the `Main zygote` to `fork` a `Zygote clone` and return `IPC` endpoints to it.
   SpawnClone
 }
 
@@ -51,11 +51,11 @@ pub enum ZygoteReply
     responseRx: IpcReceiver<FFIResponse>
   },
   
-  /// `ipc::channel()` or `fork()` failed inside `Main zygote`.
+  /// `ipc::channel()` or `fork()` failed inside the `Main zygote`.
   SpawnFailed
 }
 
-/// First message from `Main zygote` after connecting to `Runtime`'s [`IpcOneShotServer`].
+/// First message from the `Main zygote` after connecting to `Runtime`'s [`IpcOneShotServer`].
 #[derive(Serialize, Deserialize)]
 struct BootstrapToRuntime
 {
@@ -82,7 +82,7 @@ struct CloneBootstrap
 /// macOS Transport: `ipc-channel`.
 pub struct Transport;
 
-/// `Runtime`-side handle to `Main zygote`.
+/// `Runtime`-side handle to the `Main zygote`.
 pub struct ZygoteHandle
 {
   /// Common handle (process handle + `Drop`).
@@ -138,7 +138,7 @@ impl TransportTrait for Transport
   type Bootstrap = Bootstrap;
   type ZygoteHandle = ZygoteHandle;
 
-  /// Spawns `Main zygote` and bootstraps the control channel.
+  /// Spawns the `Main zygote` and bootstraps the control channel.
   fn spawnZygote() -> io::Result<Self::ZygoteHandle>
   {
     let (server, serverName): (
@@ -154,7 +154,7 @@ impl TransportTrait for Transport
       .stderr(Stdio::inherit())
       .spawn()?;
 
-    // `Main zygote` connects, sends `BootstrapToRuntime { commandTx, replyRx }`.
+    // the `Main zygote` connects, sends `BootstrapToRuntime { commandTx, replyRx }`.
     let (_rx, bootstrap): (
       IpcReceiver<BootstrapToRuntime>,
       BootstrapToRuntime
@@ -169,7 +169,7 @@ impl TransportTrait for Transport
     })
   }
 
-  /// `Runtime` asks `Main zygote` to `fork` a `Zygote clone`.
+  /// `Runtime` asks the `Main zygote` to `fork` a `Zygote clone`.
   fn sendSpawnClone(handle: &Self::ZygoteHandle) -> io::Result<Self::Bootstrap>
   {
     handle
@@ -296,7 +296,7 @@ fn zygoteLoop(serverName: String) -> !
   low::ignoreChildExits();
 
   // Control channels: `Runtime` holds `commandTx` + `replyRx`;
-  // `Main zygote` holds `commandRx` + `replyTx`.
+  // the `Main zygote` holds `commandRx` + `replyTx`.
   let (commandTx, commandRx): (
     IpcSender<ZygoteCommand>,
     IpcReceiver<ZygoteCommand>

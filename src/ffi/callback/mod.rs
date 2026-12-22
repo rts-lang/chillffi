@@ -55,7 +55,7 @@ pub fn decode(bytes: &[u8]) -> Result<ErasedCallable, CallError>
   // `fn` item pointer in this exact executable, transmitted, and resolved back.
   //
   // Soundness relies strictly on both processes running the identical binary file
-  // (`Main zygote` guarantees this via `re-exec` of `current_exe()`).
+  // (the `Main zygote` guarantees this via `re-exec` of `current_exe()`).
   //
   // As a second line of defense, the target function re-checks both the
   // call-site tag and the argument/return type tag before it deserializes

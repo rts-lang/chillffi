@@ -1,7 +1,7 @@
 //! Windows low layer for `Zygote clone`s.
 //!
 //! `RtlCloneUserProcess` does CoW cloning: the `Zygote clone` gets a copy of the memory
-//! of `Main zygote` and an empty handle table. Everything the `Zygote clone` needs from
+//! of the `Main zygote` and an empty handle table. Everything the `Zygote clone` needs from
 //! the OS (`CSRSS` connection, `IPC` channels) is therefore created again inside
 //! it — see `reconnectCsr` here and `cloneBootstrapLoop` in `ipc::windows`.
 // =================================================================================================
@@ -342,7 +342,7 @@ pub fn waitProcess(pid: low::ProcessId) -> ()
 
 /// Makes the `RNG` stream of a fresh `Zygote clone` differ from those of its siblings.
 ///
-/// A `Zygote clone` starts with a copy of the memory of `Main zygote`, and the `RNG`
+/// A `Zygote clone` starts with a copy of the memory of the `Main zygote`, and the `RNG`
 /// behind `Uuid::new_v4` (`ProcessPrng`) keeps its state there: `Zygote clone`s taken
 /// from the same `Main zygote` then draw the same UUIDs, i.e. the same
 /// `ipc-channel` pipe names. Skipping a `PID`/`time` dependent amount of output
@@ -458,7 +458,7 @@ pub fn cloneProcess() -> Result<CloneResult, i32>
   })
 }
 
-/// Process handles of the most recent `Zygote clone`s, kept open by `Main zygote`.
+/// Process handles of the most recent `Zygote clone`s, kept open by the `Main zygote`.
 ///
 /// A process object lives exactly as long as somebody holds a handle to it.
 /// Without this, a `Zygote clone` that dies right after `RtlCloneUserProcess` is gone
@@ -467,10 +467,10 @@ pub fn cloneProcess() -> Result<CloneResult, i32>
 /// Handles are stored as `usize`: a raw pointer is not `Send`.
 static RecentCloneProcesses: Mutex<Vec<usize>> = Mutex::new(Vec::new());
 
-/// How many `Zygote clone` process handles `Main zygote` keeps.
+/// How many `Zygote clone` process handles the `Main zygote` keeps.
 const RecentCloneProcessesLimit: usize = 256;
 
-/// Called by `Main zygote` after a successful `cloneProcess()`.
+/// Called by the `Main zygote` after a successful `cloneProcess()`.
 ///
 /// The thread handle is closed at once; the process handle is kept (see
 /// [`RecentCloneProcesses`]) and only the oldest one is closed to make room.
