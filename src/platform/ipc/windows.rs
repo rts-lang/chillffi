@@ -19,8 +19,8 @@
 //! `RtlCloneUserProcess` copies the memory of `Main zygote`, and `ipc-channel`
 //! keeps process-wide state in it: its cached `PID` (`CURRENT_PROCESS_ID`,
 //! a `LazyLock`) is already resolved to the `PID` of `Main zygote` by its own
-//! `bootstrap` `send`. A clone that sends channel ends to a pipe owned by Main
-//! Zygote takes that pipe for its own (`server pid == cached pid`) and
+//! `bootstrap` `send`. A clone that sends channel ends to a pipe owned by
+//! `Main zygote` takes that pipe for its own (`server pid == cached pid`) and
 //! duplicates the handles into itself instead of into `Main zygote`. A pipe
 //! owned by the `Runtime` does not match the stale `PID`, so the same `send`
 //! works. `Main zygote` never sends channel ends after its `bootstrap`.
@@ -93,7 +93,7 @@ pub enum ZygoteReply
   SpawnFailed
 }
 
-/// First message from `zygote` after connecting to `Runtime`'s [`IpcOneShotServer`].
+/// First message from the `Main zygote` after connecting to `Runtime`'s [`IpcOneShotServer`].
 #[derive(Serialize, Deserialize)]
 struct BootstrapToRuntime
 {
@@ -207,12 +207,12 @@ impl TransportTrait for Transport
       .stderr(Stdio::inherit())
       .spawn()?;
 
-    // Zygote connects, sends `BootstrapToRuntime { commandTx, replyRx }`.
+    // `Main zygote` connects, sends `BootstrapToRuntime { commandTx, replyRx }`.
     let (_rx, bootstrap): (
       IpcReceiver<BootstrapToRuntime>,
       BootstrapToRuntime
     ) = server.accept().map_err(|e| {
-      io::Error::other(format!("zygote bootstrap accept: {e}"))
+      io::Error::other(format!("Main zygote bootstrap accept: {e}"))
     })?;
 
     Ok(ZygoteHandle {
@@ -525,7 +525,7 @@ fn zygoteLoop(serverName: String) -> !
   low::ignoreChildExits();
 
   // Resolve the ntdll `CSR` data block [`CsrServerApiRoutine` .. `RtlpEnvironLookupTable`)
-  // and `kernelbase!CtrlRoutine` once, in the healthy zygote, before any clone is
+  // and `kernelbase!CtrlRoutine` once, in the healthy `Main zygote`, before any clone is
   // spawned. Children inherit the cached addresses via CoW and use them in
   // `reconnectCsr()` to zero the stale block, call `CsrClientConnectToServer`
   // for `BASESRV` + `USERSRV`, and `RtlRegisterThreadWithCsrss`. No-op on Unix.

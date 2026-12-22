@@ -8,7 +8,7 @@ use crate::ffi::callback::Type;
 ///
 /// Holds a raw bit-copy of a native closure's captured environment (see
 /// [`Sendable::fromClosure`]) together with the metadata required to
-/// reconstruct and invoke it inside the zygote clone. The `relativeOffset`
+/// reconstruct and invoke it inside the `Zygote clone`. The `relativeOffset`
 /// points at the monomorphized decode function generated for this
 /// particular closure type at the call site.
 pub struct Sendable
@@ -80,7 +80,7 @@ impl Sendable
   }
 
   /// Serializes everything needed to reconstruct and call this closure in
-  /// the zygote clone.
+  /// the `Zygote clone`.
   pub fn encode(&self) -> Result<Vec<u8>, CallError>
   {
     let envelope: Envelope = Envelope {

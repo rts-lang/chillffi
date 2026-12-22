@@ -154,7 +154,7 @@ fn pointer() -> ()
 /// Checks that a pointer returned inside one `ffi!{}` block stays valid for reuse as an argument
 /// within the same block (same clone process, same address space).
 ///
-/// Env vars set in the host are invisible to the clone — its environ was captured at `zygote`
+/// Env vars set in the host are invisible to the clone — its environ was captured at `Main zygote`
 /// startup (before `main()`). `strdup()` sidesteps this: it allocates directly in the clone's own
 /// heap, so the round-trip is verified without relying on inherited process state.
 #[test]

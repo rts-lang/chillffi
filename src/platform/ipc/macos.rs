@@ -55,7 +55,7 @@ pub enum ZygoteReply
   SpawnFailed
 }
 
-/// First message from `zygote` after connecting to `Runtime`'s [`IpcOneShotServer`].
+/// First message from the `Main zygote` after connecting to `Runtime`'s [`IpcOneShotServer`].
 #[derive(Serialize, Deserialize)]
 struct BootstrapToRuntime
 {
@@ -154,12 +154,12 @@ impl TransportTrait for Transport
       .stderr(Stdio::inherit())
       .spawn()?;
 
-    // Zygote connects, sends `BootstrapToRuntime { commandTx, replyRx }`.
+    // `Main zygote` connects, sends `BootstrapToRuntime { commandTx, replyRx }`.
     let (_rx, bootstrap): (
       IpcReceiver<BootstrapToRuntime>,
       BootstrapToRuntime
     ) = server.accept().map_err(|e| {
-      io::Error::other(format!("zygote bootstrap accept: {e}"))
+      io::Error::other(format!("Main zygote bootstrap accept: {e}"))
     })?;
 
     Ok(ZygoteHandle {

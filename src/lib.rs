@@ -9,7 +9,7 @@
 //! # Platform support
 //!
 //! Unix-like OSes and Windows (MSVC toolchain — `libffi-sys` has no `gnu` build).
-//! On Unix a clone is a `fork` of the `Main zygote`; on Windows it's a fresh
+//! On Unix a `Zygote clone` is a `fork` of the `Main zygote`; on Windows it's a fresh
 //! process re-running the same executable, since there is no `fork`.
 //!
 //! # Quick start
@@ -124,7 +124,7 @@
 //!    With `autoInit` disabled call [`init`] yourself, as the very first
 //!    thing in `main` (a port passes its own launch command: `init(Some(command))`).
 //! 
-//! 2. When work with FFI is required — a copy is created from the `zygote`.
+//! 2. When work with FFI is required — a `Zygote clone` is created from the `Main zygote`.
 //! 
 //! 3. Data and descriptors are transferred through a secure socket channel in
 //!    memory.
@@ -209,7 +209,7 @@ pub mod __ffiInternal
 
 /// Main macro for working with FFI.
 ///
-/// It creates a copy of the `zygote` from the main `zygote` and opens a [`Scope`](crate::ffi::scope::Scope)
+/// It creates a `Zygote clone` from the `Main zygote` and opens a [`Scope`](crate::ffi::scope::Scope)
 /// bound to it — `scope` is how you load libraries ([`Scope::load`](crate::ffi::scope::Scope::load))
 /// and allocate memory ([`Scope::alloc`](crate::ffi::scope::Scope::alloc)) for the duration of the block.
 ///
@@ -232,11 +232,11 @@ macro_rules! ffi
       #[allow(unused_imports)]
       use $crate::ffi::library::Library;
  
-      // Creating a clone-zygote from the main one.
+      // Creating a `Zygote clone` from the `Main zygote`.
       let zygote: $crate::__ffiInternal::ClonedZygote = 
         $crate::__ffiInternal::ClonedZygote::getMeClone()?;
  
-      // Registering the clone-zygote in the current thread's `ZygoteStack`.
+      // Registering the `Zygote clone` in the current thread's `ZygoteStack`.
       let _guard: $crate::__ffiInternal::ZygoteGuard = 
         $crate::__ffiInternal::ZygoteGuard::enter(zygote);
  

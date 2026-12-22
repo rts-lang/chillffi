@@ -163,14 +163,14 @@ fn regularHostMarker() -> ()
   println!("chillffiRegularHost");
 }
 
-/// The `zygote` role is decided by the env marker alone:
+/// The `Main zygote` role is decided by the env marker alone:
 /// the arguments of the host are not inspected at all.
 #[test]
 fn envMarkerDecidesTheZygoteRole() -> ()
 {
   let exe: std::path::PathBuf = std::env::current_exe().unwrap();
 
-  // 1. The marker alone puts the process into the `zygote` role: it never
+  // 1. The marker alone puts the process into the `Main zygote` role: it never
   //    reaches the test body and fails to connect to a non-existent server.
   let marked: std::process::Output = std::process::Command::new(&exe)
     .args(["--exact", "zygote::tests::regularHostMarker", "--nocapture"])
@@ -180,7 +180,7 @@ fn envMarkerDecidesTheZygoteRole() -> ()
 
   assert!(
     !marked.status.success(),
-    "a marked process must enter the `zygote` role, not run the test"
+    "a marked process must enter the `Main zygote` role, not run the test"
   );
   assert!(
     !String::from_utf8_lossy(&marked.stdout).contains("chillffiRegularHost"),

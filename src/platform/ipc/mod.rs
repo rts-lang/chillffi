@@ -1,4 +1,4 @@
-//! Transport: platform-specific `IPC` between `Runtime` and `zygote` (Clone).
+//! Transport: platform-specific `IPC` between `Runtime` and `Main zygote` / `Zygote clone`.
 //!
 //! Each backend implements the same [`Transport`] trait, so [`crate::zygote`]
 //! stays platform-neutral.
@@ -50,19 +50,19 @@ pub type Bootstrap = WindowsBootstrap;
 
 /// Env marker set by the core on the `Main zygote` process.
 ///
-/// Its value is the name of the `bootstrap` server the zygote connects to.
-/// Only a marked process enters the `zygote` role: the arguments of the host
+/// Its value is the name of the `bootstrap` server the `Main zygote` connects to.
+/// Only a marked process enters the `Main zygote` role: the arguments of the host
 /// are not inspected at all.
 ///
 /// The `Main zygote` keeps the marker — nothing else reads it. Every freshly
-/// created clone removes it from its own environment
+/// created `Zygote clone` removes it from its own environment
 /// ([`crate::zygote::dropZygoteMarker`]), so the processes a clone spawns do
 /// not inherit it.
 pub const ZygoteEnv: &str = "ChillffiZygote";
 
 // =================================================================================================
 
-/// Request for FFI execution, sent entirely to the zygote.
+/// Request for FFI execution, sent entirely to the `Zygote clone`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum FFIRequest
 {
@@ -91,7 +91,7 @@ pub enum FFIRequest
 
   // ===============================================================================================
 
-  /// Allocates a block of memory of the specified length in the zygote address space.
+  /// Allocates a block of memory of the specified length in the `Zygote clone` address space.
   Alloc { length: usize },
   
   /// Allocates enough memory to hold a dynamically-shaped struct — the byte
@@ -112,7 +112,7 @@ pub enum FFIRequest
   /// Reads a raw memory block of the given length starting at the specified pointer.
   ReadMemory { pointer: usize, length: usize },
   
-  /// Writes a value to the specified address in the zygote memory.
+  /// Writes a value to the specified address in the `Zygote clone` memory.
   WriteMemory { pointer: usize, value: Value },
 
   // ===============================================================================================
@@ -184,7 +184,7 @@ pub enum FFIResponse
 
 // =================================================================================================
 
-/// Trait abstracting `IPC` between the `Runtime` and a `zygote` clone.
+/// Trait abstracting `IPC` between the `Runtime` and a `Zygote clone`.
 ///
 /// One concrete implementation per platform — see module-level docs. The
 /// trait owns the whole `IPC` lifecycle:

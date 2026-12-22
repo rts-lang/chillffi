@@ -37,7 +37,7 @@ pub trait Callable<Args, Output>: Send
 // =================================================================================================
 
 /// Decodes bytes produced by `Sendable::encode` into a callable object.
-/// Called inside the zygote clone after receiving the bytes over `IPC` —
+/// Called inside the `Zygote clone` after receiving the bytes over `IPC` —
 /// requires no startup registration of any kind in that process.
 ///
 /// Not generic over `Args`/`Output` any more: the fn pointer it transmutes
@@ -55,7 +55,7 @@ pub fn decode(bytes: &[u8]) -> Result<ErasedCallable, CallError>
   // `fn` item pointer in this exact executable, transmitted, and resolved back.
   //
   // Soundness relies strictly on both processes running the identical binary file
-  // (zygote guarantees this via `re-exec` of `current_exe()`).
+  // (`Main zygote` guarantees this via `re-exec` of `current_exe()`).
   //
   // As a second line of defense, the target function re-checks both the
   // call-site tag and the argument/return type tag before it deserializes
@@ -104,7 +104,7 @@ pub mod sealed
 
 // =================================================================================================
 
-/// Wraps a closure so it can cross the zygote `fork`.
+/// Wraps a closure so it can cross the `Main zygote` `fork`.
 ///
 /// Variables from the surrounding environment are captured automatically
 /// as a standard `move` closure. 

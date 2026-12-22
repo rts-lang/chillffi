@@ -190,7 +190,7 @@ impl<'g> Scope<'g>
     }
   }
 
-  /// Allocates enough zygote heap memory to hold a dynamically-shaped C
+  /// Allocates enough `Zygote clone` heap memory to hold a dynamically-shaped C
   /// struct with the given field layout. 
   ///
   /// Unlike [`Scope::alloc`], the byte size isn't supplied by the caller 
@@ -240,7 +240,7 @@ impl<'g> Scope<'g>
       });
     }
 
-    // Memory allocation through `zygote` with alignment.
+    // Memory allocation through the `Zygote clone` with alignment.
     match sendRawRequest(FFIRequest::AllocAligned { length, alignment })? {
       Value::Pointer(address) => Ok(AllocatedMemory::new(address, length)),
       _ => Err(FFIError::Other("AllocAligned did not return a pointer".to_string()))
@@ -439,12 +439,12 @@ impl<'g> Drop for Scope<'g>
 /// RAII owner of an isolated FFI execution context.
 ///
 /// Created by [`FFIScope::enter`]. Holds:
-/// - a cloned zygote process and its `IPC` socket — any FFI operation sent
+/// - a `Zygote clone` process and its `IPC` socket — any FFI operation sent
 ///   through this thread's stack lands in this clone,
 /// - an internal `ScopeGuard` that anchors the `'g` lifetime of [`Scope`],
 ///   [`AllocatedMemory<'g>`] and [`Library<'g>`].
 ///
-/// On drop: the zygote is killed, the guard is released, and any
+/// On drop: the `Zygote clone` is killed, the guard is released, and any
 /// [`AllocatedMemory<'g>`] / [`Library<'g>`] still alive is not freed
 /// automatically (their own `Drop` runs only while `'g` is still valid — by
 /// construction it has been, because we are now at the end of the borrow).
@@ -458,7 +458,7 @@ impl<'g> Drop for Scope<'g>
 /// interpreter, or code generated from another language.
 pub struct FFIScope
 {
-  /// RAII handle that keeps the cloned zygote on the `thread-local` stack
+  /// RAII handle that keeps the `Zygote clone` on the `thread-local` stack
   /// for as long as we are alive.
   _zygote: ZygoteGuard,
   
@@ -469,8 +469,8 @@ pub struct FFIScope
 
 impl FFIScope
 {
-  /// Enters a new isolated FFI context: forks a fresh zygote clone and
-  /// prepares a scope guard. Returns an error if the global zygote has
+  /// Enters a new isolated FFI context: forks a fresh `Zygote clone` and
+  /// prepares a scope guard. Returns an error if the `Main zygote` has
   /// not been initialized or if the `fork` / `IPC` handshake fails.
   pub fn enter() -> Result<Self, FFIError>
   {

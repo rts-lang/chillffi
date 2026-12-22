@@ -1,4 +1,4 @@
-//! Windows low layer for zygote clones.
+//! Windows low layer for `Zygote clone`s.
 //!
 //! `RtlCloneUserProcess` does CoW cloning: the clone gets a copy of the memory
 //! of `Main zygote` and an empty handle table. Everything the clone needs from
@@ -426,7 +426,7 @@ pub fn cloneProcess() -> Result<CloneResult, i32>
   let mut info: RtlUserProcessInformation = unsafe{ std::mem::zeroed() };
   info.length = size_of::<RtlUserProcessInformation>() as u32;
 
-  // No `INHERIT_HANDLES` — keeps `Runtime`↔`Zygote` control pipes intact.
+  // No `INHERIT_HANDLES` — keeps `Runtime`↔`Main zygote` control pipes intact.
   //
   // No `CREATE_SUSPENDED` — some `Win32`/`CSRSS` init paths (filesystem APIs like `_stat64`)
   // are incomplete when the clone starts suspended and is resumed later;
@@ -507,7 +507,7 @@ pub fn closeCloneHandles(result: &CloneResult) -> ()
 //
 // Fix (cross-checked against `WINNIE`, `NDSS'21`, `forklib/fork.cpp`):
 //
-//   1. Resolve the address of the `CSR` data block in the healthy zygote,
+//   1. Resolve the address of the `CSR` data block in the healthy `Main zygote`,
 //      before the first clone. The address is cached in a static `OnceLock`;
 //      children inherit it through CoW for free.
 //
