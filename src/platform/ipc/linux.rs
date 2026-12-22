@@ -3,7 +3,7 @@
 //! `ipc-channel` on both planes (`SOCK_SEQPACKET` sockets and `SCM_RIGHTS`
 //! under the hood). Unlike macOS, `fork` needs no workaround here: file
 //! descriptors are inherited by the child as they are, so the data channels
-//! are created in `Main zygote` before the `fork` and the clone simply keeps
+//! are created in `Main zygote` before the `fork` and the `Zygote clone` simply keeps
 //! its ends.
 //!
 //! - **Control plane** (`Runtime` ↔ `Main zygote`): one `IpcOneShotServer` set up
@@ -14,9 +14,9 @@
 //!   warmed-up multithreaded `Runtime` would inherit locked mutexes, `exec()`
 //!   wipes that state.
 //!
-//! - **Data plane** (`Runtime` ↔ Clone): two `ipc::channel()` pairs per clone,
-//!   created inside `Main zygote` just before `libc::fork()`. The clone keeps
-//!   the clone-side ends (`requestRx`, `responseTx`) through the `fork` (no
+//! - **Data plane** (`Runtime` ↔ `Zygote clone`): two `ipc::channel()` pairs per `Zygote clone`,
+//!   created inside `Main zygote` just before `libc::fork()`. The `Zygote clone` keeps
+//!   the `Zygote clone`-side ends (`requestRx`, `responseTx`) through the `fork` (no
 //!   handoff needed); the `Runtime`-side ends (`requestTx`, `responseRx`) are
 //!   forwarded to the `Runtime` over the control channel in
 //!   [`ZygoteReply::Clone`].
@@ -41,7 +41,7 @@ use std::process::{Child, Command, Stdio};
 #[derive(Serialize, Deserialize)]
 pub enum ZygoteCommand
 {
-  /// Ask `Main zygote` to `fork` a clone and return `IPC` endpoints to it.
+  /// Ask `Main zygote` to `fork` a `Zygote clone` and return `IPC` endpoints to it.
   SpawnClone
 }
 
@@ -52,7 +52,7 @@ pub enum ZygoteCommand
 #[derive(Serialize, Deserialize)]
 pub enum ZygoteReply
 {
-  /// Clone is ready: transferable `ipc-channel` ends.
+  /// `Zygote clone` is ready: transferable `ipc-channel` ends.
   Clone {
     pid: u32,
     requestTx: IpcSender<FFIRequest>,
@@ -95,34 +95,34 @@ pub struct ZygoteHandle
 /// `Runtime`-side data endpoint.
 pub struct RuntimeSide
 {
-  /// `Runtime` → Clone requests.
+  /// `Runtime` → `Zygote clone` requests.
   pub requestTx: IpcSender<FFIRequest>,
 
-  /// Clone → `Runtime` responses.
+  /// `Zygote clone` → `Runtime` responses.
   pub responseRx: IpcReceiver<FFIResponse>
 }
 
-/// Clone-side data endpoint.
+/// `Zygote clone`-side data endpoint.
 pub struct CloneSide
 {
-  /// `Runtime` → Clone requests.
+  /// `Runtime` → `Zygote clone` requests.
   pub requestRx: IpcReceiver<FFIRequest>,
 
-  /// Clone → `Runtime` responses.
+  /// `Zygote clone` → `Runtime` responses.
   pub responseTx: IpcSender<FFIResponse>
 }
 
-/// Clone spawn result: `PID` and `Runtime`-side data channel ends.
+/// `Zygote clone` spawn result: `PID` and `Runtime`-side data channel ends.
 #[derive(Serialize, Deserialize)]
 pub struct Bootstrap
 {
-  /// `PID` of the freshly created clone.
+  /// `PID` of the freshly created `Zygote clone`.
   pub pid: u32,
 
-  /// `Runtime` → Clone requests.
+  /// `Runtime` → `Zygote clone` requests.
   pub requestTx: IpcSender<FFIRequest>,
 
-  /// Clone → `Runtime` responses.
+  /// `Zygote clone` → `Runtime` responses.
   pub responseRx: IpcReceiver<FFIResponse>
 }
 
@@ -156,7 +156,7 @@ impl TransportTrait for Transport
       IpcReceiver<BootstrapToRuntime>,
       BootstrapToRuntime
     ) = server.accept().map_err(|e| {
-      io::Error::other(format!("Main zygote bootstrap accept: {e}"))
+      io::Error::other(format!("`Main zygote` bootstrap accept: {e}"))
     })?;
 
     Ok(ZygoteHandle {
@@ -166,7 +166,7 @@ impl TransportTrait for Transport
     })
   }
 
-  /// `Runtime` asks `Main zygote` to `fork` a clone and returns its `bootstrap`.
+  /// `Runtime` asks `Main zygote` to `fork` a `Zygote clone` and returns its `bootstrap`.
   fn sendSpawnClone(handle: &Self::ZygoteHandle) -> io::Result<Self::Bootstrap>
   {
     handle
@@ -194,7 +194,7 @@ impl TransportTrait for Transport
         responseRx
       }),
       ZygoteReply::SpawnFailed => Err(io::Error::other(
-        "Main zygote failed to create a clone (channel/fork failed)"
+        "`Main zygote` failed to create a `Zygote clone` (channel/fork failed)"
       ))
     }
   }
@@ -206,11 +206,11 @@ impl TransportTrait for Transport
   }
 
   /// Enters the `Main zygote` command loop. Called inside the freshly spawned
-  /// `Main zygote` (before any clone exists). Never returns.
+  /// `Main zygote` (before any `Zygote clone` exists). Never returns.
   ///
   /// `serverName`: the `IpcOneShotServer` name from the env marker.
   ///
-  /// The clone does not enter any loop of its own: `fork()` hands the clone
+  /// The `Zygote clone` does not enter any loop of its own: `fork()` hands the `Zygote clone`
   /// its ends of the data-plane channels as ordinary variables, and the child
   /// runs the request loop right in [`zygoteLoop`].
   fn zygoteControlLoop(serverName: String) -> !
@@ -232,32 +232,32 @@ impl TransportTrait for Transport
 
 impl RuntimeSideTrait for RuntimeSide
 {
-  /// Sends an FFI request to the clone.
+  /// Sends an FFI request to the `Zygote clone`.
   fn send(&self, request: FFIRequest) -> Result<(), String>
   {
     self
       .requestTx
       .send(request)
-      .map_err(|e| format!("Zygote clone IPC failed while sending request: {e}"))
+      .map_err(|e| format!("`Zygote clone` IPC failed while sending request: {e}"))
   }
 
-  /// Receives an FFI response from the clone.
+  /// Receives an FFI response from the `Zygote clone`.
   fn recv(&self) -> Result<FFIResponse, String>
   {
     self
       .responseRx
       .recv()
-      .map_err(|e| format!("Zygote clone IPC failed while reading response: {e}"))
+      .map_err(|e| format!("`Zygote clone` IPC failed while reading response: {e}"))
   }
 }
 
 impl CloneSideTrait for CloneSide
 {
-  /// Runs the per-clone `request`/`response` loop until the `Runtime` closes its
+  /// Runs the per-`Zygote clone` `request`/`response` loop until the `Runtime` closes its
   /// ends or a fatal error occurs. Never returns.
   ///
-  /// Any I/O error means the `Runtime` closed the channel (or the clone died) —
-  /// the clone `std::process::exit(0)`s and the kernel reaps it (because
+  /// Any I/O error means the `Runtime` closed the channel (or the `Zygote clone` died) —
+  /// the `Zygote clone` `std::process::exit(0)`s and the kernel reaps it (because
   /// `SIGCHLD` is ignored in `Main zygote`).
   fn run(self, cache: &mut FxHashMap<String, Library>) -> !
   {
@@ -344,7 +344,7 @@ fn zygoteLoop(serverName: String) -> !
     {
       ZygoteCommand::SpawnClone =>
       {
-        // The data channels of the new clone, before the `fork`: the child
+        // The data channels of the new `Zygote clone`, before the `fork`: the child
         // inherits every descriptor as it is.
         let (requestTx, requestRx): (
           IpcSender<FFIRequest>,
@@ -376,11 +376,11 @@ fn zygoteLoop(serverName: String) -> !
           0 =>
           { // `Zygote clone`: close the `Runtime` ends of the data plane and our
             // (inherited) control plane, and enter the loop. The control
-            // plane is parent-only; clones don't speak it. Closing our
+            // plane is parent-only; `Zygote clone`s don't speak it. Closing our
             // copies also lets the `Runtime` see `EOF` if `Main zygote` 
-            // dies while clones are alive.
+            // dies while `Zygote clone`s are alive.
 
-            // Drop the env marker, so the processes the clone spawns
+            // Drop the env marker, so the processes the `Zygote clone` spawns
             // do not inherit it.
             crate::zygote::dropZygoteMarker();
 
@@ -394,7 +394,7 @@ fn zygoteLoop(serverName: String) -> !
             CloneSide { requestRx, responseTx }.run(cache)
           }
           pid =>
-          { // `Main zygote`: close the clone ends of the data plane, forward
+          { // `Main zygote`: close the `Zygote clone` ends of the data plane, forward
             // the `Runtime` ends together with the `PID` over the control plane.
             drop(requestRx);
             drop(responseTx);

@@ -23,7 +23,7 @@ use crate::ffi::types::primitive::Primitive;
 /// Object-safe equivalent of `Fn(Args) → Output`, callable through a trait object.
 ///
 /// Inside this crate it has exactly one instantiation that matters:
-/// `Callable<CallbackArgs, Value>` — the fully dynamic form the clone's
+/// `Callable<CallbackArgs, Value>` — the fully dynamic form the `Zygote clone`'s
 /// dispatcher holds. Macro-generated code never implements it directly: the
 /// expansion runs in foreign crates where `Value` (`pub(crate)`) cannot
 /// even be named; the bridge from the typed macro-generated entry point to

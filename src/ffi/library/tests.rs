@@ -150,7 +150,7 @@ fn path() -> ()
 // ===============================================================================================
 
 /// `scope.load` never touches the filesystem — resolution is lazy, and
-/// `dlopen` only happens inside the clone on the first real call. Checks
+/// `dlopen` only happens inside the `Zygote clone` on the first real call. Checks
 /// that a bad path is reported there, as [`FFIError::LibraryLoadFailed`].
 #[test]
 fn libraryLoadFailed() -> ()

@@ -56,7 +56,7 @@ pub type Bootstrap = WindowsBootstrap;
 ///
 /// The `Main zygote` keeps the marker — nothing else reads it. Every freshly
 /// created `Zygote clone` removes it from its own environment
-/// ([`crate::zygote::dropZygoteMarker`]), so the processes a clone spawns do
+/// ([`crate::zygote::dropZygoteMarker`]), so the processes a `Zygote clone` spawns do
 /// not inherit it.
 pub const ZygoteEnv: &str = "ChillffiZygote";
 
@@ -70,13 +70,13 @@ pub enum FFIRequest
   
   /// Calls a function from a dynamic library with the given arguments and expected return type.
   ///
-  /// `readErrno`: when true, the clone reads `errno` immediately after the C call
+  /// `readErrno`: when true, the `Zygote clone` reads `errno` immediately after the C call
   /// returns and reports it back via [`CapturedErrno::errno`]. Costs one
   /// extra read when set — calls that don't need it can leave it `false`.
   ///
   /// `fixedArgs`: variadic-call marker. `Some(n)` means a C-style varargs
   /// function whose first `n` builder arguments (`.arg()` calls) are fixed
-  /// and everything after them is variadic (`...`) — the clone then prepares
+  /// and everything after them is variadic (`...`) — the `Zygote clone` then prepares
   /// the call interface with `libffi`'s `ffi_prep_cif_var` instead of
   /// `ffi_prep_cif`. `None` means a regular fixed-signature call. Always
   /// `None` for [`FFIRequest::CallPointer`].
@@ -96,7 +96,7 @@ pub enum FFIRequest
   
   /// Allocates enough memory to hold a dynamically-shaped struct — the byte
   /// size (with correct platform padding/alignment) is computed by `libffi`
-  /// on the clone side from `fields`, not guessed by the caller. Response
+  /// on the `Zygote clone` side from `fields`, not guessed by the caller. Response
   /// carries both the pointer and the resolved size (see `executeFFI`).
   AllocDynamicStruct { fields: Vec<Type> },
   
@@ -132,7 +132,7 @@ pub enum FFIRequest
 
   // ===============================================================================================
 
-  /// Parent sends a serialized closure; the clone deserializes and stores it.
+  /// Parent sends a serialized closure; the `Zygote clone` deserializes and stores it.
   RegisterCallback {
     id: u64,
     #[serde(with = "serde_bytes")]
@@ -191,7 +191,7 @@ pub enum FFIResponse
 /// 1. [`spawnZygote`](Transport::spawnZygote) — `Runtime` spawns `Main zygote` and
 ///    gets back a control-plane handle.
 /// 2. [`zygoteControlLoop`](Transport::zygoteControlLoop) — `Main zygote` runs
-///    its command loop forever, servicing `SpawnClone` requests: the clone is
+///    its command loop forever, servicing `SpawnClone` requests: the `Zygote clone` is
 ///    created inside this step — as a `fork()` child (Linux, macOS) or an
 ///    `RtlCloneUserProcess` continuation (Windows) — and its data endpoint
 ///    travels back to the `Runtime` as the `SpawnClone` reply.
@@ -207,10 +207,10 @@ pub trait Transport: 'static
   /// `Runtime`-side data endpoint: send a request, receive a response.
   type RuntimeSide: RuntimeSide + 'static;
   
-  /// Clone-side data endpoint: receive a request, send a response.
+  /// `Zygote clone`-side data endpoint: receive a request, send a response.
   type CloneSide: CloneSide + 'static;
   
-  /// What a clone hands back through the control channel so the `Runtime` can
+  /// What a `Zygote clone` hands back through the control channel so the `Runtime` can
   /// reconnect to it.
   type Bootstrap: Serialize + DeserializeOwned + Send + 'static;
   
@@ -223,22 +223,22 @@ pub trait Transport: 'static
   fn spawnZygote() -> io::Result<Self::ZygoteHandle>;
 
   /// `Runtime` → `Main zygote`: asks the `Main zygote` to `fork` / clone and return
-  /// the clone's [`Bootstrap`](Transport::Bootstrap).
+  /// the `Zygote clone`'s [`Bootstrap`](Transport::Bootstrap).
   fn sendSpawnClone(handle: &Self::ZygoteHandle) -> io::Result<Self::Bootstrap>;
 
-  /// `PID` of a clone at the moment the `Runtime` receives its `bootstrap`.
+  /// `PID` of a `Zygote clone` at the moment the `Runtime` receives its `bootstrap`.
   /// Used to populate [`crate::zygote::ClonedZygote::pid`].
   fn bootstrapPid(bootstrap: &Self::Bootstrap) -> u32;
 
   /// Enters the `Main zygote` command loop. Called inside the freshly-spawned
-  /// `Main zygote` (before any clone exists). Never returns.
+  /// `Main zygote` (before any `Zygote clone` exists). Never returns.
   ///
   /// `serverName`: the `IpcOneShotServer` name the `Main zygote` connects
   /// back to — it comes from the env marker the core sets on the child.
   fn zygoteControlLoop(serverName: String) -> !;
 
   /// In `Runtime`, after receiving [`Bootstrap`](Transport::Bootstrap) from
-  /// the clone via the control channel: rebuilds the data endpoint.
+  /// the `Zygote clone` via the control channel: rebuilds the data endpoint.
   fn runtimeConnect(bootstrap: Self::Bootstrap) -> io::Result<Self::RuntimeSide>;
 
   // ===============================================================================================
@@ -248,20 +248,20 @@ pub trait Transport: 'static
 pub trait RuntimeSide: Send + 'static
 {
   /// Sends a serialized request. On broken pipe returns an error describing
-  /// that the clone has gone away.
+  /// that the `Zygote clone` has gone away.
   fn send(&self, request: FFIRequest) -> Result<(), String>;
   
-  /// Receives a serialized response. EOF means the clone died (treated as an
+  /// Receives a serialized response. EOF means the `Zygote clone` died (treated as an
   /// error here — `ClonedZygote::call` converts it into a communication-failed
   /// `FFIError`).
   fn recv(&self) -> Result<FFIResponse, String>;
 }
 
-/// Clone-side data endpoint.
+/// `Zygote clone`-side data endpoint.
 pub trait CloneSide: Send + 'static
 {
   /// Runs the `request`/`response` loop until the `Runtime` side closes the channel
-  /// or a fatal error occurs (clone then `std::process::exit(0)`s — that is
+  /// or a fatal error occurs (`Zygote clone` then `std::process::exit(0)`s — that is
   /// the isolation contract). Never returns.
   #[allow(dead_code)]
   fn run(self, cache: &mut FxHashMap<String, Library>) -> !;

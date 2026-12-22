@@ -17,7 +17,7 @@ use std::ffi::c_void;
 use std::sync::OnceLock;
 // =================================================================================================
 
-/// Callback registry inside the clone (not parent).
+/// Callback registry inside the `Zygote clone` (not parent).
 struct CallbackWrapper
 {
   /// The decoded Rust closure to be invoked.
@@ -72,7 +72,7 @@ thread_local!{
   /// `readErrno` asked for it — `None` otherwise, including for requests that
   /// never reach `invokeFFI` at all (`Alloc`, `Free`, `ReadMemory`, ...).
   ///
-  /// `errno` lives inside this clone's memory and nothing else touches it
+  /// `errno` lives inside this `Zygote clone`'s memory and nothing else touches it
   /// between the C call and the read, same reasoning as `CallbackPanicked`.
   static LastErrno: Cell<Option<i32>> = const 
   {
@@ -612,7 +612,7 @@ fn invokeFFI(
 
   // Immediately after `cif.call()` (see the doc comment above), before
   // anything else in the caller's chain — including panic checking in
-  // `invokeAtPointer` — gets a chance to touch this clone's state.
+  // `invokeAtPointer` — gets a chance to touch this `Zygote clone`'s state.
   if readErrno
   {
     LastErrno.set(Some(low::readErrno()));
@@ -987,7 +987,7 @@ fn executeCall(
 /// Calls a raw function pointer directly — no `dlopen`/`dlsym`, the address
 /// is already known (typically a pointer previously returned by another
 /// FFI call, e.g. `signal()`'s return value, or a pointer read out of a
-/// dispatch table). Only meaningful within the same clone the pointer came
+/// dispatch table). Only meaningful within the same `Zygote clone` the pointer came
 /// from — same rules as `Value::Pointer`'s own lifetime.
 fn executeCallPointer(
   pointer: usize,

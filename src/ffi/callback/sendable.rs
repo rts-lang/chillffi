@@ -59,7 +59,7 @@ impl Sendable
   {
     // Safety: `closure` is `Copy`, so it has no `Drop` impl — reading its
     // representation out as bytes and letting the original also `drop`
-    // normally can never double-free or double-run a destructor. The clone
+    // normally can never double-free or double-run a destructor. The `Zygote clone`
     // reconstructs `F` from these same bytes (see the `callback!` macro),
     // which is valid because it is the identical compiled type, not a
     // foreign/portable format.

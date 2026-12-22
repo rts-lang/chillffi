@@ -1,4 +1,4 @@
-//! Zygote process orchestration.
+//! `Main zygote` process orchestration.
 //!
 //! Platform-neutral glue over [`ipc::Transport`]:
 //! 1. spawns the `Main zygote` ([`initZygote`]),
@@ -6,7 +6,7 @@
 //!    loop ([`dispatchZygoteEnv`]),
 //! 3. supervises the `Main zygote` from a separate thread
 //!    ([`supervisorLoop`]),
-//! 4. hands out clone handles to callers via [`ClonedZygote::getMeClone`].
+//! 4. hands out `Zygote clone` handles to callers via [`ClonedZygote::getMeClone`].
 //!
 //! All `IPC` details are hidden behind the [`ipc::Transport`] trait.
 // =================================================================================================
@@ -131,7 +131,7 @@ pub struct ClonedZygote
 
 impl ClonedZygote
 {
-  /// Requests a clone from the `Main zygote` and returns its RAII handle.
+  /// Requests a `Zygote clone` from the `Main zygote` and returns its RAII handle.
   /// 
   /// Does not create the `Main zygote`: if it does not exist yet, the call
   /// fails — see [`init`].
@@ -165,7 +165,7 @@ impl ClonedZygote
     {
       drop(guard);
       return Err(FFIError::Other(
-        "Main zygote failed to create a clone (pid=0)".to_string()
+        "`Main zygote` failed to create a `Zygote clone` (pid=0)".to_string()
       ));
     }
 
@@ -177,7 +177,7 @@ impl ClonedZygote
     Ok(Self { pid, data })
   }
 
-  /// FFI call inside a specific clone.
+  /// FFI call inside a specific `Zygote clone`.
   pub(crate) fn call(&self, request: FFIRequest) -> Result<FFIResponse, String>
   {
     self.data.send(request)?;
@@ -187,7 +187,7 @@ impl ClonedZygote
 
 impl Drop for ClonedZygote
 {
-  /// When `drop()` is called, the clone is immediately killed,
+  /// When `drop()` is called, the `Zygote clone` is immediately killed,
   /// the `Main zygote` is not affected.
   fn drop(&mut self) -> ()
   {
@@ -262,7 +262,7 @@ fn initZygote() -> io::Result<()>
   ZygoteState
     .set(Mutex::new(handle))
     .map_err(|_| {
-      io::Error::new(io::ErrorKind::AlreadyExists, "Main zygote already initialized")
+      io::Error::new(io::ErrorKind::AlreadyExists, "`Main zygote` already initialized")
     })?;
   thread::spawn(supervisorLoop);
   Ok(())
