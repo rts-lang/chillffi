@@ -50,11 +50,11 @@ pub type Bootstrap = WindowsBootstrap;
 
 /// Env marker set by the core on the `Main zygote` process.
 ///
-/// Its value is the name of the `bootstrap` server the `Main zygote` connects to.
+/// Its value is the name of the `bootstrap` server `Main zygote` connects to.
 /// Only a marked process enters the `Main zygote` role: the arguments of the host
 /// are not inspected at all.
 ///
-/// The `Main zygote` keeps the marker — nothing else reads it. Every freshly
+/// `Main zygote` keeps the marker — nothing else reads it. Every freshly
 /// created `Zygote clone` removes it from its own environment
 /// ([`crate::zygote::dropZygoteMarker`]), so the processes a `Zygote clone` spawns do
 /// not inherit it.
@@ -214,7 +214,7 @@ pub trait Transport: 'static
   /// reconnect to it.
   type Bootstrap: Serialize + DeserializeOwned + Send + 'static;
   
-  /// Full handle `Runtime` holds for the `Main zygote` (`process` + `control plane`).
+  /// Full handle `Runtime` holds for `Main zygote` (`process` + `control plane`).
   type ZygoteHandle: Send + 'static;
 
   // ===============================================================================================
@@ -222,7 +222,7 @@ pub trait Transport: 'static
   /// Spawns the `Main zygote` process and returns its handle (`Runtime` side).
   fn spawnZygote() -> io::Result<Self::ZygoteHandle>;
 
-  /// `Runtime` → `Main zygote`: asks the `Main zygote` to `fork` / clone and return
+  /// `Runtime` → `Main zygote`: asks `Main zygote` to `fork` / clone and return
   /// the `Zygote clone`'s [`Bootstrap`](Transport::Bootstrap).
   fn sendSpawnClone(handle: &Self::ZygoteHandle) -> io::Result<Self::Bootstrap>;
 
@@ -233,7 +233,7 @@ pub trait Transport: 'static
   /// Enters the `Main zygote` command loop. Called inside the freshly-spawned
   /// `Main zygote` (before any `Zygote clone` exists). Never returns.
   ///
-  /// `serverName`: the `IpcOneShotServer` name the `Main zygote` connects
+  /// `serverName`: the `IpcOneShotServer` name `Main zygote` connects
   /// back to — it comes from the env marker the core sets on the child.
   fn zygoteControlLoop(serverName: String) -> !;
 
@@ -261,7 +261,7 @@ pub trait RuntimeSide: Send + 'static
 pub trait CloneSide: Send + 'static
 {
   /// Runs the `request`/`response` loop until the `Runtime` side closes the channel
-  /// or a fatal error occurs (`Zygote clone` then `std::process::exit(0)`s — that is
+  /// or a fatal error occurs (the `Zygote clone` then `std::process::exit(0)`s — that is
   /// the isolation contract). Never returns.
   #[allow(dead_code)]
   fn run(self, cache: &mut FxHashMap<String, Library>) -> !;

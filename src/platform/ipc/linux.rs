@@ -52,7 +52,7 @@ pub enum ZygoteCommand
 #[derive(Serialize, Deserialize)]
 pub enum ZygoteReply
 {
-  /// `Zygote clone` is ready: transferable `ipc-channel` ends.
+  /// The `Zygote clone` is ready: transferable `ipc-channel` ends.
   Clone {
     pid: u32,
     requestTx: IpcSender<FFIRequest>,
@@ -63,7 +63,7 @@ pub enum ZygoteReply
   SpawnFailed
 }
 
-/// First message from the `Main zygote` after connecting to `Runtime`'s [`IpcOneShotServer`].
+/// First message from `Main zygote` after connecting to `Runtime`'s [`IpcOneShotServer`].
 #[derive(Serialize, Deserialize)]
 struct BootstrapToRuntime
 {
@@ -79,7 +79,7 @@ struct BootstrapToRuntime
 /// Linux Transport: `ipc-channel`.
 pub struct Transport;
 
-/// `Runtime`-side handle to the `Main zygote`.
+/// `Runtime`-side handle to `Main zygote`.
 pub struct ZygoteHandle
 {
   /// Common handle (process handle + `Drop`).
@@ -135,7 +135,7 @@ impl TransportTrait for Transport
   type Bootstrap = Bootstrap;
   type ZygoteHandle = ZygoteHandle;
 
-  /// Spawns the `Main zygote` and bootstraps the control channel.
+  /// Spawns `Main zygote` and bootstraps the control channel.
   fn spawnZygote() -> io::Result<Self::ZygoteHandle>
   {
     let (server, serverName): (
@@ -298,7 +298,7 @@ fn handleRequest(request: FFIRequest, cache: &mut FxHashMap<String, Library>) ->
 /// `Main zygote` loop: an infinite command waiting loop.
 /// Which FFI will be needed is unknown in advance.
 ///
-/// The `Main zygote` is an empty `Runtime` template;
+/// `Main zygote` is an empty `Runtime` template;
 /// `dlopen` only works with the forked `Zygote clone`.
 fn zygoteLoop(serverName: String) -> !
 {

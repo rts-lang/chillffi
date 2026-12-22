@@ -8,7 +8,7 @@ pub enum FFIError
 {
   // ===============================================================================================
   
-  /// The `Main zygote` was not initialized.
+  /// `Main zygote` was not initialized.
   ZygoteNotInitialized(String),
   
   /// The call is executed outside the context of the [`crate::ffi!`] macro.

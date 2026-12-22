@@ -470,7 +470,7 @@ pub struct FFIScope
 impl FFIScope
 {
   /// Enters a new isolated FFI context: forks a fresh `Zygote clone` and
-  /// prepares a scope guard. Returns an error if the `Main zygote` has
+  /// prepares a scope guard. Returns an error if `Main zygote` has
   /// not been initialized or if the `fork` / `IPC` handshake fails.
   pub fn enter() -> Result<Self, FFIError>
   {

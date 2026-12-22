@@ -43,10 +43,10 @@ fn abortIsIsolated() -> ()
   );
 }
 
-/// A crashed `Zygote clone` must not affect the `Main zygote`: a completely
+/// A crashed `Zygote clone` must not affect `Main zygote`: a completely
 /// unrelated `ffi!` block right after still succeeds. Each `ffi!` forks
 /// its own fresh `Zygote clone` from the always-alive `Main zygote` — a crashed
-/// `Zygote clone` never touches the `Main zygote` itself, so this needs no
+/// `Zygote clone` never touches `Main zygote` itself, so this needs no
 /// supervisor-restart delay to be meaningful.
 #[test]
 fn runtimeSurvivesAfterCrash() -> ()

@@ -458,7 +458,7 @@ pub fn cloneProcess() -> Result<CloneResult, i32>
   })
 }
 
-/// Process handles of the most recent `Zygote clone`s, kept open by the `Main zygote`.
+/// Process handles of the most recent `Zygote clone`s, kept open by `Main zygote`.
 ///
 /// A process object lives exactly as long as somebody holds a handle to it.
 /// Without this, a `Zygote clone` that dies right after `RtlCloneUserProcess` is gone
@@ -467,7 +467,7 @@ pub fn cloneProcess() -> Result<CloneResult, i32>
 /// Handles are stored as `usize`: a raw pointer is not `Send`.
 static RecentCloneProcesses: Mutex<Vec<usize>> = Mutex::new(Vec::new());
 
-/// How many `Zygote clone` process handles the `Main zygote` keeps.
+/// How many `Zygote clone` process handles `Main zygote` keeps.
 const RecentCloneProcessesLimit: usize = 256;
 
 /// Called by `Main zygote` after a successful `cloneProcess()`.
