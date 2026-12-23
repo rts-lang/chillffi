@@ -1,8 +1,3 @@
-//! `FFIScope` is bound to the thread that created it: its zygote lives in a
-//! `thread_local!` stack, so moving the scope to another thread (also: holding
-//! it across an `.await` on a multi-threaded executor) would use or pop the
-//! wrong stack. These tests pin down that contract.
-// =================================================================================================
 use crate::ffi::errors::FFIError;
 use crate::ffi::scope::FFIScope;
 use crate::platform::LibmPath;
