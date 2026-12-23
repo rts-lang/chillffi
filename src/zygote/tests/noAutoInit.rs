@@ -1,9 +1,9 @@
 // =================================================================================================
 
-/// `init(Some(dead command))` must return an error, not hang:
+/// `init(Some(<dead command>))` must return an error, not hang:
 /// the command starts and exits without reporting readiness.
 #[test]
-fn initWithDeadCommandReturnsError() -> ()
+fn deadCommandReturnsError() -> ()
 {
   let exe: std::path::PathBuf = std::env::current_exe().unwrap();
   let error: std::io::Error = crate::init(Some((

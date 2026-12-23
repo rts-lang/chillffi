@@ -9,7 +9,7 @@ use crate::platform::{platformExt, LibmPath};
 /// `build.rs` for every `cargo build`/`cargo test`, not just `cargo run
 /// --example isolation`.
 #[test]
-fn segfaultIsIsolated() -> ()
+fn segfault() -> ()
 {
   let result: Result<(), FFIError> = ffi!(|scope| {
     scope.addSearchPath("examples/isolation");
@@ -27,7 +27,7 @@ fn segfaultIsIsolated() -> ()
 
 /// Same guarantee for `abort()` (`SIGABRT`) — a different signal, same boundary.
 #[test]
-fn abortIsIsolated() -> ()
+fn abort() -> ()
 {
   let result: Result<(), FFIError> = ffi!(|scope| {
     scope.addSearchPath("examples/isolation");
@@ -49,7 +49,7 @@ fn abortIsIsolated() -> ()
 /// `Zygote clone` never touches the `Main zygote` itself, so this needs no
 /// supervisor-restart delay to be meaningful.
 #[test]
-fn runtimeSurvivesAfterCrash() -> ()
+fn survivesAfterCrash() -> ()
 {
   let crashed: Result<(), FFIError> = ffi!(|scope| {
     scope.addSearchPath("examples/isolation");
