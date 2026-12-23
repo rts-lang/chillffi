@@ -298,7 +298,7 @@ unsafe extern "system"
     processInformation: *mut RtlUserProcessInformation
   ) -> i32;
   
-  /// Undocumented. Re-establishes the ALPC connection to `csrss.exe`.
+  /// Undocumented. Re-establishes the `ALPC` connection to `csrss.exe`.
   /// 
   /// Lazy: if `CsrInitOnceDone` is already set (which is always the case in a CoW
   /// `Zygote clone`, because the parent already went through `CsrpConnectToServer`),
@@ -315,7 +315,7 @@ unsafe extern "system"
   ) -> i32;
   
   /// Undocumented. Registers the current thread with `CSRSS`
-  /// (`CSR_THREAD` allocationon the `csrss.exe` side).
+  /// (`CSR_THREAD` allocation on the `csrss.exe` side).
   /// 
   /// Without it, the first `Win32` call that does `CsrClientCallServer` can blow
   /// up because the thread is unknown to the subsystem.
@@ -368,7 +368,7 @@ pub fn waitProcess(pid: low::ProcessId) -> ()
 ///
 /// A `Zygote clone` starts with a copy of the memory of the `Main zygote`, and the `RNG`
 /// behind `Uuid::new_v4` (`ProcessPrng`) keeps its state there: `Zygote clone`s taken
-/// from the same `Main zygote` then draw the same UUIDs, i.e. the same `ipc-channel`
+/// from the same `Main zygote` then draw the same `UUID`s, i.e. the same `ipc-channel`
 /// pipe names.
 /// 
 /// Skipping a `PID`/`time` dependent amount of output puts every `Zygote clone` at its
@@ -478,7 +478,7 @@ pub fn cloneProcess() -> Result<CloneResult, i32>
   // No `INHERIT_HANDLES` — keeps `Runtime`↔`Main zygote` control pipes intact.
   //
   // No `CREATE_SUSPENDED` — some `Win32`/`CSRSS` init paths (filesystem APIs like `_stat64`)
-  // are incomplete when the `Zygote clone` starts suspended and is resumed later;
+  // are incomplete when the `Zygote clone` starts suspended and is resumed later.
   //
   // `ERROR_BROKEN_PIPE` (109) on the data pipe was the symptom.
   let flags: u32 = 0u32;
@@ -917,7 +917,7 @@ unsafe fn getCsrProcessIdAddress(fnAddr: usize) -> Option<usize>
 }
 
 /// Locates the `CSR` data block (`PDB` or the exported `CsrGetProcessId`) and caches it.
-pub fn resolveCsrPortHandle() -> ()
+pub fn resolveCsrDataBlock() -> ()
 {
   CsrDataBlockAddress.get_or_init(|| {
     // Strategy 1: `PDB` symbol lookup.
