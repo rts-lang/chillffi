@@ -6,7 +6,6 @@ use std::pin::{pin, Pin};
 use std::task::{Context, Poll, Waker};
 // =================================================================================================
 
-// todo desc Тут либо было смешано для всех, но я бы разделил для нижних если надо.
 /// Compile-time check: fails to build if `FFIScope` becomes `Send` again.
 ///
 /// With `T: !Send` only the first impl applies and `_` resolves to `()`;
@@ -16,13 +15,13 @@ trait AmbiguousIfSend<A>
   fn some() {}
 }
 
-// todo desc
+// Fallback impl for all types, including `!Send` types.
 impl<T: ?Sized> AmbiguousIfSend<()> for T {}
 
-// todo desc
+// Additional impl for `Send` types.
 impl<T: ?Sized + Send> AmbiguousIfSend<u8> for T {}
 
-// todo desc
+// If `FFIScope` is `Send`, both impls apply and this const fails to compile.
 const _: fn() = || {
   let _ = <FFIScope as AmbiguousIfSend<_>>::some;
 };
@@ -48,8 +47,8 @@ struct YieldNow(bool);
 impl Future for YieldNow
 {
   type Output = ();
-  
-  // todo desc
+
+  /// First poll returns `Pending` and wakes; the next poll returns `Ready`.
   fn poll(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()>
   {
     if self.0 { return Poll::Ready(()); }
@@ -59,7 +58,7 @@ impl Future for YieldNow
   }
 }
 
-// todo desc
+/// Calls `sqrt(4.0)` through the given `scope`.
 fn sqrtIn(scope: &FFIScope) -> Result<f64, FFIError>
 {
   scope.scope().load(LibmPath)?
@@ -68,7 +67,7 @@ fn sqrtIn(scope: &FFIScope) -> Result<f64, FFIError>
     .result()
 }
 
-// todo desc
+/// Compile-time assertion that `T` is `Send`.
 const fn assertSend<T: Send>(_: &T) {}
 
 // =================================================================================================
