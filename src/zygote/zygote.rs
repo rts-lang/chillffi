@@ -205,10 +205,12 @@ thread_local! {
 
 /// RAII guard of the active `Zygote clone` in the current thread's stack.
 ///
-/// Deliberately `!Send`: the stack is a `thread_local!`, and `drop` pops the
-/// stack of the thread it runs on. A guard moved to another thread would pop
-/// that thread's own `Zygote clone` instead of the one it pushed, killing the wrong
-/// clone and leaving the original in the old thread's stack.
+/// Deliberately `!Send` and `!Sync`: the guard is bound to the thread that
+/// created it and is not intended to be shared between threads. The stack is
+/// `thread_local!`, and `drop` pops the stack of the thread it runs on.
+/// Moving the guard to another thread would pop that thread's own
+/// `Zygote clone` instead of the one it pushed, killing the wrong clone
+/// and leaving the original in the old thread's stack.
 pub struct ZygoteGuard(PhantomData<*const ()>);
 
 impl ZygoteGuard
