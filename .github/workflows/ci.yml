@@ -60,8 +60,10 @@ jobs:
           RUSTDOCFLAGS: -D warnings
       
       # Build and compatibility check.
-      - name: Run tests
+      - name: Run tests (default features)
         run: cargo test
+      - name: Run tests (no default features)
+        run: cargo test --no-default-features
       
       # Examples check.
       - name: Run examples
@@ -114,8 +116,10 @@ jobs:
           RUSTDOCFLAGS: -D warnings
       
       # Build and compatibility check.
-      - name: Run tests
+      - name: Run tests (default features)
         run: docker exec alpine cargo test
+      - name: Run tests (no default features)
+        run: docker exec alpine cargo test --no-default-features
       
       # Examples check.
       - name: Run examples
